@@ -1,0 +1,26 @@
+audit-service:
+  build: ./audit-service
+  container_name: audit-service
+  restart: unless-stopped
+  ports:
+    - "3009:3009"
+  environment:
+    - NODE_ENV=production
+    - PORT=3009
+    - DB_HOST=postgres
+    - DB_PORT=5432
+    - DB_NAME=audit_service
+    - DB_USER=postgres
+    - DB_PASSWORD=${DB_PASSWORD}
+    - RABBITMQ_URL=amqp://rabbitmq:5672
+    - ADMIN_API_KEY=${ADMIN_API_KEY}
+  depends_on:
+    - postgres
+    - rabbitmq
+  networks:
+    - fintech-network
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "10m"
+      max-file: "3"

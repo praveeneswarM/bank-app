@@ -1,0 +1,24 @@
+card-service:
+  build:
+    context: ./card-service
+    target: development
+  container_name: card-service
+  ports:
+    - "3008:3008"
+  environment:
+    - NODE_ENV=development
+    - DB_HOST=postgres
+    - DB_USER=postgres
+    - DB_PASSWORD=postgres
+    - DB_NAME=card_service
+    - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+    - CARD_SECRET=${CARD_SECRET}
+    - ACCOUNT_SERVICE_URL=http://account-service:3001
+  volumes:
+    - ./card-service:/app
+    - /app/node_modules
+  networks:
+    - fintech-network
+  depends_on:
+    - postgres
+    - account-service
