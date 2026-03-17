@@ -1,0 +1,29 @@
+user-service:
+  build: ./user-service
+  container_name: user-service
+  restart: unless-stopped
+  ports:
+    - "3002:3002"
+  environment:
+    - NODE_ENV=production
+    - PORT=3002
+    - SERVICE_NAME=user-service
+    - DB_HOST=postgres
+    - DB_PORT=5432
+    - DB_NAME=user_service
+    - DB_USER=postgres
+    - DB_PASSWORD=${DB_PASSWORD}
+    - RABBITMQ_URL=amqp://rabbitmq:5672
+    - JWT_SECRET=${JWT_SECRET}
+    - ADMIN_API_KEY=${ADMIN_API_KEY}
+    - BASE_URL=http://user-service:3002
+  volumes:
+    - user-uploads:/app/uploads
+  networks:
+    - fintech-network
+  depends_on:
+    - postgres
+    - rabbitmq
+
+volumes:
+  user-uploads:

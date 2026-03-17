@@ -1,0 +1,36 @@
+export const SERVICE_NAME = process.env.SERVICE_NAME || 'user-service';
+
+export const KYC_STATUS = {
+  PENDING: 'pending',
+  VERIFIED: 'verified',
+  REJECTED: 'rejected'
+};
+
+export const RABBITMQ_QUEUES = {
+  USER_REGISTERED: 'user.registered',
+  KYC_VERIFIED: 'kyc.verified',
+  KYC_REJECTED: 'kyc.rejected'
+};
+
+export const RABBITMQ_EXCHANGE = process.env.RABBITMQ_EXCHANGE || 'auth_events';
+
+export const HTTP_STATUS = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  INTERNAL_SERVER: 500
+};
+
+export const ERROR_CODES = {
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+  INVALID_OPERATION: 'INVALID_OPERATION'
+};

@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  account-service:
+    build:
+      context: ./account-service
+      target: development
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=development
+      - PORT=3003
+      - SERVICE_NAME=account-service
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=account_service
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    volumes:
+      - ./account-service:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - fintech-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=account_service
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./account-service/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fintech-network
+
+volumes:
+  postgres-data:
+
+networks:
+  fintech-network:
+    driver: bridge
