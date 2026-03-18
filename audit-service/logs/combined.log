@@ -1,0 +1,32 @@
+{"error":"SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string","level":"error","message":"Failed to start server","service":"audit-service","timestamp":"2026-03-17T18:19:17.626Z"}
+{"error":"SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string","level":"error","message":"Failed to start server","service":"audit-service","timestamp":"2026-03-17T18:19:34.138Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-17T18:27:38.972Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-17T18:27:39.258Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-17T18:27:39.260Z"}
+{"error":"password authentication failed for user \"postgres\"","level":"error","message":"Failed to start server","service":"audit-service","stack":"error: password authentication failed for user \"postgres\"\n    at C:\\Users\\Admin\\Desktop\\Services\\audit-service\\node_modules\\pg-pool\\index.js:45:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async startServer (file:///C:/Users/Admin/Desktop/Services/audit-service/src/server.js:34:20)","timestamp":"2026-03-17T18:27:39.443Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-17T18:34:42.331Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-17T18:34:42.596Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-17T18:34:42.597Z"}
+{"code":"28P01","error":"password authentication failed for user \"postgres\"","level":"error","message":"Error acquiring client","service":"audit-service","timestamp":"2026-03-17T18:34:42.769Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-17T18:37:36.303Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-17T18:37:36.648Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-17T18:37:36.649Z"}
+{"error":"password authentication failed for user \"postgres\"","level":"error","message":"Failed to start server","service":"audit-service","stack":"error: password authentication failed for user \"postgres\"\n    at C:\\Users\\Admin\\Desktop\\Services\\audit-service\\node_modules\\pg-pool\\index.js:45:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async startServer (file:///C:/Users/Admin/Desktop/Services/audit-service/src/server.js:34:20)","timestamp":"2026-03-17T18:37:36.846Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-17T18:40:07.117Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-17T18:40:07.407Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-17T18:40:07.409Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-17T18:40:07.616Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-17T18:40:07.619Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-17T18:40:07.621Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-17T18:40:07.622Z"}
+{"level":"info","message":"Database connected successfully","service":"audit-service","time":"2026-03-17T18:40:07.626Z","timestamp":"2026-03-17T18:40:07.628Z"}
+{"level":"info","message":"Connecting to RabbitMQ...","service":"audit-service","timestamp":"2026-03-17T18:40:07.635Z"}
+{"level":"info","message":"Connected to RabbitMQ","service":"audit-service","timestamp":"2026-03-17T18:40:07.819Z"}
+{"level":"info","message":"Starting RabbitMQ consumer...","service":"audit-service","timestamp":"2026-03-17T18:40:07.821Z"}
+{"level":"info","message":"RabbitMQ consumer started","service":"audit-service","timestamp":"2026-03-17T18:40:07.824Z"}
+{"level":"info","message":"Audit service running on port 3009","service":"audit-service","timestamp":"2026-03-17T18:40:07.838Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/","requestId":"a5db847f-4191-4f2e-8ded-3edccd39ec4d","service":"audit-service","timestamp":"2026-03-17T18:40:23.772Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/favicon.ico","requestId":"3cb70a96-0345-4069-8fc2-47fc5b9c5763","service":"audit-service","timestamp":"2026-03-17T18:40:23.957Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/health","requestId":"b7fc2604-28f7-42bf-93c7-fbb232781ae5","service":"audit-service","timestamp":"2026-03-17T18:40:30.381Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-17T18:40:37.638Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-17T18:40:37.646Z"}
