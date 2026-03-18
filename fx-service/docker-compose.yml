@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  fx-service:
+    build:
+      context: ./fx-service
+      target: development
+    container_name: fx-service
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=fx_service
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./fx-service:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - fintech-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: fx-postgres
+    environment:
+      - POSTGRES_DB=fx_service
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - fintech-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: fx-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - fintech-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  fintech-network:
+    driver: bridge
