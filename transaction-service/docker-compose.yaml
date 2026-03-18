@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  transaction-service:
+    build:
+      context: ./transaction-service
+      target: development
+    container_name: transaction-service
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=development
+      - PORT=3004
+      - SERVICE_NAME=transaction-service
+      - DB_HOST=transaction-db
+      - DB_PORT=5432
+      - DB_NAME=transaction_db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - ACCOUNT_SERVICE_URL=http://account-service:3003
+      - JWT_SECRET=local-dev-secret
+      - API_KEY=local-dev-api-key
+    volumes:
+      - ./transaction-service:/app
+      - /app/node_modules
+    networks:
+      - fintech-network
+    depends_on:
+      - transaction-db
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3004/health', (r) => {r.statusCode === 200 ? process.exit(0) : process.exit(1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  transaction-db:
+    image: postgres:15-alpine
+    container_name: transaction-db
+    environment:
+      - POSTGRES_DB=transaction_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - transaction-db-data:/var/lib/postgresql/data
+      - ./transaction-service/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - fintech-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  fintech-network:
+    external: true
+
+volumes:
+  transaction-db-data:

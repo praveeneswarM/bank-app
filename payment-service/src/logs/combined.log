@@ -1,0 +1,17 @@
+{"timestamp":"2026-03-17T19:06:14.242Z","level":"info","service":"payment-service","requestId":"f9c9f749-eac6-45bd-9ffc-1f9b107e00cb","message":"Connected to RabbitMQ"}
+{"timestamp":"2026-03-17T19:06:14.383Z","level":"info","service":"payment-service","requestId":"501480c4-6f8a-4c7a-85be-6bda432d3930","message":"Connected to PostgreSQL database"}
+{"timestamp":"2026-03-17T19:06:14.391Z","level":"info","service":"payment-service","requestId":"c9c10dce-4b40-4d31-a5ff-797a6dcc8560","message":"Database connection test successful","time":"2026-03-17T19:06:14.387Z"}
+{"timestamp":"2026-03-17T19:06:14.399Z","level":"info","service":"payment-service","requestId":"d4a90be0-79c6-4728-857a-46c87d91625f","message":"Database tables initialized"}
+{"timestamp":"2026-03-17T19:06:14.407Z","level":"info","service":"payment-service","requestId":"ef35e193-6d43-496f-9e80-767aa46ffb0d","message":"payment-service started","port":3005}
+{"timestamp":"2026-03-17T19:08:20.594Z","level":"info","service":"payment-service","requestId":"2e809775-bd52-41f0-a0b4-90c56edd90f7","message":"SIGINT received, shutting down gracefully"}
+{"timestamp":"2026-03-17T19:08:24.209Z","level":"info","service":"payment-service","requestId":"ab400515-b684-4eca-b0a3-44f4f30cf6a8","message":"Connected to RabbitMQ"}
+{"timestamp":"2026-03-17T19:08:24.348Z","level":"info","service":"payment-service","requestId":"f4b7e761-34b7-4123-8202-fe9af9a5706f","message":"Connected to PostgreSQL database"}
+{"timestamp":"2026-03-17T19:08:24.355Z","level":"info","service":"payment-service","requestId":"88205fcd-475a-4cb9-b803-bf58cff724e8","message":"Database connection test successful","time":"2026-03-17T19:08:24.351Z"}
+{"timestamp":"2026-03-17T19:08:24.362Z","level":"info","service":"payment-service","requestId":"780354fd-379e-475e-a40b-259abe2a7a22","message":"Database tables initialized"}
+{"timestamp":"2026-03-17T19:08:24.370Z","level":"info","service":"payment-service","requestId":"0d23368e-eea5-4427-92c9-a5ef2b6d98a6","message":"payment-service started","port":3005}
+{"timestamp":"2026-03-18T03:51:47.264Z","level":"info","service":"payment-service","requestId":"61f7eaca-2683-4d68-b343-1e72505d7406","message":"SIGINT received, shutting down gracefully"}
+{"timestamp":"2026-03-18T03:51:52.569Z","level":"info","service":"payment-service","requestId":"1bd4fcd8-ec80-4ec8-8907-26bec765da2b","message":"Connected to RabbitMQ"}
+{"timestamp":"2026-03-18T03:51:52.778Z","level":"info","service":"payment-service","requestId":"6bd2c523-9dd8-461d-967e-e0da340032d5","message":"Connected to PostgreSQL database"}
+{"timestamp":"2026-03-18T03:51:52.788Z","level":"info","service":"payment-service","requestId":"f570aaa8-a3e4-4954-8e07-ac443bfd90cd","message":"Database connection test successful","time":"2026-03-18T03:51:52.782Z"}
+{"timestamp":"2026-03-18T03:51:52.807Z","level":"info","service":"payment-service","requestId":"328236a0-8e2f-4d2a-bb6c-5fb0521e4f82","message":"Database tables initialized"}
+{"timestamp":"2026-03-18T03:51:52.816Z","level":"info","service":"payment-service","requestId":"38cbafce-50ab-4e79-be71-26dd5537e7a2","message":"payment-service started","port":3005}
