@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoBank Frontend — LLM Generation Prompt</title>
+<style>
+  :root {
+    --bg: #0c0e14;
+    --surface: #13161f;
+    --surface2: #191d29;
+    --surface3: #1e2333;
+    --border: #252a3a;
+    --border2: #2e3448;
+    --accent: #4f7cff;
+    --accent-dim: rgba(79,124,255,0.12);
+    --accent-border: rgba(79,124,255,0.3);
+    --teal: #00c9aa;
+    --teal-dim: rgba(0,201,170,0.1);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --red: #f06060;
+    --green: #4caf78;
+    --text: #dde1ee;
+    --text2: #8b92a8;
+    --text3: #555d72;
+    --mono: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 14px; line-height: 1.75; }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; text-align: center; padding: 80px 40px;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79,124,255,0.07) 0%, transparent 70%);
+  }
+  .cover-eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); background: var(--accent-dim); border: 1px solid var(--accent-border); padding: 5px 16px; border-radius: 20px; margin-bottom: 32px; display: inline-block; }
+  .cover h1 { font-size: 60px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; margin-bottom: 20px; color: var(--text); }
+  .cover h1 span { color: var(--accent); }
+  .cover-desc { font-size: 17px; color: var(--text2); max-width: 600px; line-height: 1.6; margin-bottom: 48px; }
+  .cover-stats { display: flex; gap: 48px; flex-wrap: wrap; justify-content: center; }
+  .stat { text-align: center; }
+  .stat .n { font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .stat .l { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3); margin-top: 4px; }
+  .cover-divider { width: 60px; height: 2px; background: var(--border2); margin: 48px auto; }
+
+  /* ── NAV ── */
+  .toc { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 40px; display: flex; gap: 4px; overflow-x: auto; }
+  .toc a { font-size: 12px; padding: 14px 12px; color: var(--text2); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+  .toc a:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 1020px; margin: 0 auto; padding: 64px 40px; }
+  section { margin-bottom: 80px; }
+  h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  h2 .sec-num { color: var(--text3); font-weight: 400; margin-right: 10px; }
+  h3 { font-size: 16px; font-weight: 600; color: var(--teal); margin: 32px 0 12px; }
+  h4 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--amber); margin: 24px 0 10px; }
+  p { color: #a8aec2; margin-bottom: 12px; line-height: 1.75; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 64px 0; }
+
+  /* ── CODE ── */
+  pre {
+    background: #08090d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    margin: 14px 0 20px;
+    position: relative;
+  }
+  pre .ln { color: #3a3f55; user-select: none; margin-right: 16px; }
+  code { color: #c8d3f5; }
+  .kw  { color: #89b4fa; }   /* keywords */
+  .str { color: #a6e3a1; }   /* strings */
+  .cmt { color: #45475a; }   /* comments */
+  .fn  { color: #89dceb; }   /* function names */
+  .num { color: #fab387; }   /* numbers */
+  .typ { color: #cba6f7; }   /* types */
+  .op  { color: #94e2d5; }   /* operators */
+  inline-code, .ic { background: rgba(79,124,255,0.12); color: #a8bbff; padding: 1px 7px; border-radius: 5px; font-family: var(--mono); font-size: 12px; }
+
+  /* ── TABLES ── */
+  .tbl-wrap { overflow-x: auto; margin: 12px 0 20px; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); color: var(--text3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; padding: 11px 14px; text-align: left; font-weight: 600; }
+  td { padding: 10px 14px; border-top: 1px solid rgba(37,42,58,0.6); vertical-align: top; color: #a8aec2; }
+  tr:hover td { background: rgba(79,124,255,0.03); }
+  td code { background: rgba(79,124,255,0.12); color: #a8bbff; padding: 1px 6px; border-radius: 4px; font-size: 11.5px; font-family: var(--mono); }
+
+  /* ── TREE ── */
+  .tree { background: #08090d; border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; font-family: var(--mono); font-size: 12.5px; line-height: 2; }
+  .tree .d { color: #89b4fa; }
+  .tree .f { color: #cdd6f4; }
+  .tree .x { color: #a6e3a1; }
+  .tree .c { color: #45475a; }
+  .i1 { padding-left: 20px; }
+  .i2 { padding-left: 40px; }
+  .i3 { padding-left: 60px; }
+  .i4 { padding-left: 80px; }
+
+  /* ── CARDS ── */
+  .card-grid { display: grid; gap: 16px; margin-top: 16px; }
+  .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card .card-title { font-size: 13px; font-weight: 600; color: var(--teal); margin-bottom: 8px; }
+  .card p { font-size: 12.5px; color: var(--text2); margin: 0; }
+
+  /* ── PROMPT BLOCK ── */
+  .prompt-block { background: #07080c; border: 1px solid var(--accent-border); border-radius: 12px; overflow: hidden; margin: 20px 0; }
+  .prompt-header { background: var(--accent-dim); border-bottom: 1px solid var(--accent-border); padding: 10px 18px; display: flex; align-items: center; gap: 10px; }
+  .prompt-header span { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); font-weight: 600; }
+  .prompt-header .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .prompt-body { padding: 20px 24px; font-family: var(--mono); font-size: 12.5px; line-height: 1.75; color: #b8c4e0; white-space: pre-wrap; word-break: break-word; }
+
+  /* ── BADGES ── */
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 500; margin: 2px; }
+  .b-blue   { background: rgba(79,124,255,0.15); color: #7da0ff; border: 1px solid rgba(79,124,255,0.25); }
+  .b-teal   { background: rgba(0,201,170,0.12); color: #00c9aa; border: 1px solid rgba(0,201,170,0.22); }
+  .b-amber  { background: rgba(245,166,35,0.12); color: #f5a623; border: 1px solid rgba(245,166,35,0.22); }
+  .b-red    { background: rgba(240,96,96,0.12); color: #f06060; border: 1px solid rgba(240,96,96,0.22); }
+  .b-green  { background: rgba(76,175,120,0.12); color: #4caf78; border: 1px solid rgba(76,175,120,0.22); }
+  .b-gray   { background: rgba(139,146,168,0.1); color: #8b92a8; border: 1px solid rgba(139,146,168,0.2); }
+
+  /* ── PAGE SPEC BLOCKS ── */
+  .page-spec { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 28px; }
+  .page-spec-header { background: var(--surface2); padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 14px; }
+  .page-spec-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .page-spec-info h3 { font-size: 16px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
+  .page-spec-info p { color: var(--text2); font-size: 12.5px; margin: 0 0 8px; }
+  .page-spec-body { padding: 18px 22px; }
+
+  /* ── HTTP METHODS ── */
+  .method { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-family: var(--mono); }
+  .GET    { background: rgba(0,201,170,0.15); color: #00c9aa; }
+  .POST   { background: rgba(79,124,255,0.15); color: #7da0ff; }
+  .PUT    { background: rgba(245,166,35,0.15); color: #f5a623; }
+  .PATCH  { background: rgba(196,107,255,0.15); color: #c46bff; }
+  .DELETE { background: rgba(240,96,96,0.15); color: #f06060; }
+
+  /* ── DESIGN TOKENS ── */
+  .token-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .token-swatch { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .token-color { height: 36px; }
+  .token-info { padding: 8px 10px; background: var(--surface); }
+  .token-info .name { font-size: 11px; font-weight: 600; color: var(--text2); }
+  .token-info .hex  { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+
+  /* ── NOTICE ── */
+  .notice { background: rgba(79,124,255,0.07); border: 1px solid var(--accent-border); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  .notice strong { color: var(--accent); }
+  .notice p { font-size: 13px; color: #8b99c8; margin: 0; }
+
+  .warn { background: rgba(245,166,35,0.07); border: 1px solid rgba(245,166,35,0.25); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  .warn strong { color: var(--amber); }
+  .warn p { font-size: 13px; color: #a89060; margin: 0; }
+
+  @media (max-width: 700px) {
+    .card-grid.cols-2, .card-grid.cols-3 { grid-template-columns: 1fr; }
+    .token-grid { grid-template-columns: repeat(2, 1fr); }
+    .cover h1 { font-size: 36px; }
+    .page { padding: 40px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ COVER ══════════════════ -->
+<div class="cover">
+  <div class="cover-eyebrow">NeoBank · Frontend Spec v1.0</div>
+  <h1>Build the<br><span>Frontend</span><br>Complete Spec</h1>
+  <p class="cover-desc">A single self-contained prompt document for one developer to generate the entire NeoBank React + Vite frontend — design system, all pages, API layer, state management, and DevOps config.</p>
+  <div class="cover-stats">
+    <div class="stat"><div class="n">10</div><div class="l">Pages</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">Developer</div></div>
+    <div class="stat"><div class="n">12</div><div class="l">API Domains</div></div>
+    <div class="stat"><div class="n">React 18</div><div class="l">+ Vite 5</div></div>
+  </div>
+  <div class="cover-divider"></div>
+  <p style="font-size:13px;color:var(--text3)">Feed Section 7 (Master Prompt) into any capable LLM · All context self-contained</p>
+</div>
+
+<!-- ══════════════════ TOC ══════════════════ -->
+<nav class="toc">
+  <a href="#s1">1 · Overview</a>
+  <a href="#s2">2 · Design System</a>
+  <a href="#s3">3 · Folder Structure</a>
+  <a href="#s4">4 · Core Setup</a>
+  <a href="#s5">5 · Pages</a>
+  <a href="#s6">6 · Standards</a>
+  <a href="#s7">7 · Master Prompt</a>
+</nav>
+
+<div class="page">
+
+<!-- ══════ SECTION 1 ══════ -->
+<section id="s1">
+  <h2><span class="sec-num">01</span>Project Overview</h2>
+  <p>NeoBank is a digital banking SPA built with React 18 + Vite 5. It connects to 12 backend microservices through a single API Gateway at <code>http://localhost:3000/api</code>. The entire frontend is built and owned by one developer. It must be production-grade, accessible, responsive (mobile-first), and follow the same naming and structural conventions as the backend team.</p>
+
+  <h3>Technology Stack</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+      <tr><td><code>react</code> + <code>react-dom</code></td><td>^18.3</td><td>UI framework — functional components only, no class components</td></tr>
+      <tr><td><code>vite</code></td><td>^5.4</td><td>Build tool, dev server on :5173, env vars via VITE_ prefix</td></tr>
+      <tr><td><code>react-router-dom</code></td><td>^6.26</td><td>Client-side routing with createBrowserRouter, data loaders</td></tr>
+      <tr><td><code>@tanstack/react-query</code></td><td>^5.56</td><td>ALL server state — fetching, caching, loading, error, refetch</td></tr>
+      <tr><td><code>axios</code></td><td>^1.7</td><td>HTTP client — one instance, two interceptors (attach JWT, handle 401)</td></tr>
+      <tr><td><code>zustand</code></td><td>^4.5</td><td>Global client state — auth tokens, user profile, UI preferences</td></tr>
+      <tr><td><code>react-hook-form</code></td><td>^7.53</td><td>ALL form state — register, handleSubmit, formState</td></tr>
+      <tr><td><code>zod</code></td><td>^3.23</td><td>Schema validation — shared between frontend and forms via @hookform/resolvers</td></tr>
+      <tr><td><code>recharts</code></td><td>^2.12</td><td>Balance charts, transaction history graphs on Dashboard</td></tr>
+      <tr><td><code>tailwindcss</code></td><td>^3.4</td><td>Utility CSS — configured with custom design tokens</td></tr>
+      <tr><td><code>lucide-react</code></td><td>^0.447</td><td>Icon library — consistent 20px stroke icons throughout</td></tr>
+      <tr><td><code>date-fns</code></td><td>^3.6</td><td>Date formatting — format(), formatDistanceToNow(), parseISO()</td></tr>
+      <tr><td><code>clsx</code> + <code>tailwind-merge</code></td><td>latest</td><td>Conditional classnames — always use cn() utility</td></tr>
+      <tr><td><code>@hookform/resolvers</code></td><td>^3.9</td><td>Zod resolver bridge for react-hook-form</td></tr>
+      <tr><td><code>react-hot-toast</code></td><td>^2.4</td><td>Toasts for success/error feedback — no alerts, no console.log</td></tr>
+      <tr><td><code>vitest</code> + <code>@testing-library/react</code></td><td>latest</td><td>Unit + integration tests</td></tr>
+      <tr><td><code>eslint</code> + <code>prettier</code></td><td>latest</td><td>Code quality — Airbnb rules, enforced via pre-commit hook</td></tr>
+    </table>
+  </div>
+
+  <h3>Environment Variables</h3>
+  <pre><code><span class="cmt"># frontend/.env.example — NEVER commit real values</span>
+VITE_API_URL=http://localhost:3000/api
+VITE_APP_NAME=NeoBank
+VITE_APP_VERSION=1.0.0
+<span class="cmt"># Docker/production</span>
+VITE_API_URL=http://api-gateway:3000/api</code></pre>
+
+  <h3>Naming Conventions (must match backend)</h3>
+  <div class="card-grid cols-2">
+    <div class="card"><div class="card-title">Variables &amp; functions</div><p><code>camelCase</code> — userId, accessToken, fetchAccounts, handleSubmit</p></div>
+    <div class="card"><div class="card-title">React components</div><p><code>PascalCase</code> — DashboardPage, TransactionCard, AccountSummary</p></div>
+    <div class="card"><div class="card-title">Files &amp; folders</div><p>Components: <code>PascalCase.jsx</code>. Utilities, hooks, stores: <code>camelCase.js</code>. All test files: <code>*.test.jsx</code></p></div>
+    <div class="card"><div class="card-title">Constants &amp; enums</div><p><code>UPPER_SNAKE_CASE</code> — TRANSACTION_TYPES, ACCOUNT_STATUS, LOAN_STATUS</p></div>
+    <div class="card"><div class="card-title">CSS classes</div><p>Tailwind utilities only. No custom CSS except in <code>index.css</code> for global resets and design tokens.</p></div>
+    <div class="card"><div class="card-title">React Query keys</div><p>Arrays: <code>['accounts']</code>, <code>['transactions', accountId]</code>, <code>['loans', loanId, 'schedule']</code>. Always factory functions in queryKeys.js</p></div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ══════ SECTION 2 ══════ -->
+<section id="s2">
+  <h2><span class="sec-num">02</span>Design System</h2>
+
+  <h3>Design Identity</h3>
+  <p>NeoBank uses a <strong>dark-first, minimal fintech</strong> aesthetic. Think: deep navy backgrounds, crisp white type, a single electric blue accent. Clean card surfaces with subtle borders. No gradients on UI chrome (charts and data viz only). The design language should feel like a premium product — calm, trustworthy, and precise.</p>
+
+  <h3>Colour Palette (Tailwind Custom Tokens)</h3>
+  <pre><code><span class="cmt">// tailwind.config.js — extend.colors</span>
+colors: {
+  brand: {
+    50:  <span class="str">'#eef2ff'</span>,
+    100: <span class="str">'#e0e7ff'</span>,
+    400: <span class="str">'#818cf8'</span>,
+    500: <span class="str">'#6366f1'</span>,  <span class="cmt">// primary brand — indigo-ish blue</span>
+    600: <span class="str">'#4f46e5'</span>,
+    700: <span class="str">'#4338ca'</span>,
+    900: <span class="str">'#1e1b4b'</span>,
+  },
+  surface: {
+    DEFAULT: <span class="str">'#0f1117'</span>,  <span class="cmt">// page background</span>
+    card:    <span class="str">'#161b27'</span>,  <span class="cmt">// card background</span>
+    elevated:<span class="str">'#1c2233'</span>,  <span class="cmt">// hover / elevated card</span>
+    border:  <span class="str">'#252c3f'</span>,  <span class="cmt">// default border</span>
+    input:   <span class="str">'#0d111a'</span>,  <span class="cmt">// form field bg</span>
+  },
+  ink: {
+    primary:   <span class="str">'#e8eaf4'</span>,  <span class="cmt">// headings</span>
+    secondary: <span class="str">'#8b93aa'</span>,  <span class="cmt">// labels, captions</span>
+    tertiary:  <span class="str">'#4a5169'</span>,  <span class="cmt">// placeholders</span>
+    inverted:  <span class="str">'#0f1117'</span>,  <span class="cmt">// text on brand bg</span>
+  },
+  status: {
+    success: <span class="str">'#22c55e'</span>,
+    warning: <span class="str">'#f59e0b'</span>,
+    error:   <span class="str">'#ef4444'</span>,
+    info:    <span class="str">'#3b82f6'</span>,
+  }
+}</code></pre>
+
+  <h3>Typography Scale</h3>
+  <pre><code><span class="cmt">// tailwind.config.js — extend.fontFamily</span>
+fontFamily: {
+  sans: [<span class="str">'Inter'</span>, <span class="str">'system-ui'</span>, <span class="str">'sans-serif'</span>],  <span class="cmt">// body, ui</span>
+  mono: [<span class="str">'JetBrains Mono'</span>, <span class="str">'Fira Code'</span>, <span class="str">'monospace'</span>],  <span class="cmt">// amounts, acct numbers</span>
+}
+<span class="cmt">// Load Inter + JetBrains Mono from Google Fonts in index.html</span>
+<span class="cmt">// Type scale: xs(11) sm(12) base(14) md(15) lg(17) xl(20) 2xl(24) 3xl(30) 4xl(38)</span></code></pre>
+
+  <h3>Spacing &amp; Radius</h3>
+  <pre><code><span class="cmt">// All spacing uses Tailwind defaults (4px base unit)</span>
+<span class="cmt">// Custom border-radius values:</span>
+borderRadius: {
+  <span class="str">'sm'</span>: <span class="str">'6px'</span>,    <span class="cmt">// badges, tags, small pills</span>
+  <span class="str">'md'</span>: <span class="str">'10px'</span>,   <span class="cmt">// buttons, inputs</span>
+  <span class="str">'lg'</span>: <span class="str">'14px'</span>,   <span class="cmt">// cards</span>
+  <span class="str">'xl'</span>: <span class="str">'20px'</span>,   <span class="cmt">// modals, large containers</span>
+  <span class="str">'2xl'</span>: <span class="str">'28px'</span>,  <span class="cmt">// full-page sections</span>
+}</code></pre>
+
+  <h3>Component Design Rules (Must Follow)</h3>
+  <div class="card-grid cols-2">
+    <div class="card"><div class="card-title">Buttons</div><p>3 variants: <code>primary</code> (brand-500 bg), <code>secondary</code> (surface-elevated bg, surface-border border), <code>ghost</code> (transparent). Always include <code>disabled</code> and <code>loading</code> states. Loading = spinner replaces icon, button disabled. Min width 80px.</p></div>
+    <div class="card"><div class="card-title">Form Inputs</div><p>Height 44px. Background surface-input. Border surface-border. Focus: brand-500 ring-2. Error: status-error border + helper text below. Always pair with a <code>&lt;label&gt;</code>. Use react-hook-form register() on all inputs.</p></div>
+    <div class="card"><div class="card-title">Cards</div><p>Background surface-card. Border 1px surface-border. Radius lg (14px). Padding p-5 (20px). Hover: surface-elevated bg + border brand-500/30. Transition 150ms ease. Never use box-shadow — use border instead.</p></div>
+    <div class="card"><div class="card-title">Status Badges</div><p>Pill shape (rounded-full). Text xs (11px) uppercase tracking-wide. Colors: success=green-900/20 text-green-400, warning=amber-900/20 text-amber-400, error=red-900/20 text-red-400, pending=blue-900/20 text-blue-400.</p></div>
+    <div class="card"><div class="card-title">Tables</div><p>Thead: surface-elevated bg, text ink-secondary text-xs uppercase. Tbody rows: hover:surface-elevated. Last column: text-right. Amount columns: font-mono text-right. Always include empty state when data=[]. Wrap in overflow-x-auto div.</p></div>
+    <div class="card"><div class="card-title">Modals</div><p>Use Radix Dialog or custom portal. Backdrop: bg-black/50 backdrop-blur-sm. Modal: surface-card, rounded-xl, max-w-md, p-6. Always trap focus. Esc closes. Confirm dialogs: destructive action = red button on right, cancel on left.</p></div>
+    <div class="card"><div class="card-title">Loading States</div><p>Skeleton screens for initial load (not spinners). Use a Skeleton component with animate-pulse. Match the shape of the real content. Inline mutations (submit buttons): replace text with spinner, keep button visible.</p></div>
+    <div class="card"><div class="card-title">Empty States</div><p>Every list/table must have an empty state. Center-aligned, icon (lucide, 40px, ink-tertiary), heading (ink-secondary), optional CTA button. Examples: "No transactions yet", "No cards issued".</p></div>
+  </div>
+
+  <h3>Financial Display Rules</h3>
+  <pre><code><span class="cmt">// utils/format.js — must use these everywhere, no exceptions</span>
+
+<span class="kw">import</span> { format, formatDistanceToNow, parseISO } <span class="kw">from</span> <span class="str">'date-fns'</span>;
+
+<span class="cmt">/** Currency: $12,345.67 or -$12,345.67 (red) */</span>
+<span class="kw">export const</span> <span class="fn">formatCurrency</span> = (amount, currency = <span class="str">'USD'</span>) =>
+  <span class="kw">new</span> Intl.NumberFormat(<span class="str">'en-US'</span>, {
+    style: <span class="str">'currency'</span>,
+    currency,
+    minimumFractionDigits: <span class="num">2</span>,
+  }).format(amount);
+
+<span class="cmt">/** Account number: show last 4 only: ···· 4242 */</span>
+<span class="kw">export const</span> <span class="fn">maskAccount</span> = (accountNo) =>
+  <span class="str">`···· ${String(accountNo).slice(-4)}`</span>;
+
+<span class="cmt">/** Card PAN: ···· ···· ···· 4242 */</span>
+<span class="kw">export const</span> <span class="fn">maskCard</span> = (pan) =>
+  <span class="str">`···· ···· ···· ${String(pan).slice(-4)}`</span>;
+
+<span class="cmt">/** Date: Dec 15, 2025 */</span>
+<span class="kw">export const</span> <span class="fn">formatDate</span> = (iso) =>
+  format(parseISO(iso), <span class="str">'MMM d, yyyy'</span>);
+
+<span class="cmt">/** Relative: 2 hours ago */</span>
+<span class="kw">export const</span> <span class="fn">formatRelative</span> = (iso) =>
+  formatDistanceToNow(parseISO(iso), { addSuffix: <span class="kw">true</span> });
+
+<span class="cmt">/** Amount display: positive = ink-primary, negative = status-error */</span>
+<span class="kw">export const</span> <span class="fn">amountClass</span> = (amount) =>
+  amount >= <span class="num">0</span> ? <span class="str">'text-ink-primary'</span> : <span class="str">'text-status-error'</span>;
+
+<span class="cmt">/** Percentage: 4.50% */</span>
+<span class="kw">export const</span> <span class="fn">formatPercent</span> = (rate) =>
+  <span class="str">`${Number(rate).toFixed(2)}%`</span>;</code></pre>
+</section>
+
+<hr>
+
+<!-- ══════ SECTION 3 ══════ -->
+<section id="s3">
+  <h2><span class="sec-num">03</span>Complete Folder Structure</h2>
+  <p>Every file and directory must exist exactly as shown. No deviations. The LLM generating the code must produce all files.</p>
+
+  <div class="tree">
+    <div class="d">frontend/</div>
+    <div class="i1 f">index.html&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Inter + JetBrains Mono fonts, meta tags, #root</span></div>
+    <div class="i1 f">vite.config.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># path aliases, proxy /api → gateway:3000</span></div>
+    <div class="i1 f">tailwind.config.js&nbsp;&nbsp;&nbsp;<span class="c"># custom tokens from Section 2</span></div>
+    <div class="i1 f">postcss.config.js</div>
+    <div class="i1 f">eslint.config.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># airbnb + react + hooks rules</span></div>
+    <div class="i1 f">.prettierrc&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># singleQuote:true, semi:true, tabWidth:2</span></div>
+    <div class="i1 f">package.json</div>
+    <div class="i1 f">Dockerfile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># multi-stage: build + nginx serve</span></div>
+    <div class="i1 f">.env.example</div>
+
+    <div class="i1 d">src/</div>
+
+    <div class="i2 d">api/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># API layer — one file per service domain</span></div>
+    <div class="i3 x">client.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># axios instance, interceptors, error normalise</span></div>
+    <div class="i3 f">auth.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># login, register, refresh, logout, resetPassword</span></div>
+    <div class="i3 f">accounts.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># getAccounts, createAccount, getAccountSummary</span></div>
+    <div class="i3 f">transactions.api.js&nbsp;&nbsp;<span class="c"># getTransactions, getTransaction, internalTransfer</span></div>
+    <div class="i3 f">payments.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># transfer, billPay, getPaymentHistory</span></div>
+    <div class="i3 f">loans.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># getLoans, applyLoan, getSchedule, repay</span></div>
+    <div class="i3 f">cards.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># getCards, issueCard, freezeCard, setLimit</span></div>
+    <div class="i3 f">users.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># getMe, updateProfile, uploadAvatar</span></div>
+    <div class="i3 f">notifications.api.js&nbsp;<span class="c"># getNotifications, markRead, getUnreadCount</span></div>
+    <div class="i3 f">kyc.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># initiateKYC, uploadDoc, getStatus</span></div>
+    <div class="i3 f">fx.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># getRates, convertCurrency, getHistory</span></div>
+    <div class="i3 f">audit.api.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># getLogs, getReports (admin only)</span></div>
+
+    <div class="i2 d">components/</div>
+    <div class="i3 d">ui/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Primitive, reusable, zero business logic</span></div>
+    <div class="i4 f">Button.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># variant, size, loading, disabled props</span></div>
+    <div class="i4 f">Input.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># label, error, helper, prefix/suffix icon</span></div>
+    <div class="i4 f">Card.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># base card wrapper with hover variant</span></div>
+    <div class="i4 f">Badge.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># status badge: success|warning|error|pending|info</span></div>
+    <div class="i4 f">Modal.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># backdrop, portal, focus trap, esc close</span></div>
+    <div class="i4 f">Skeleton.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># animated placeholder shapes</span></div>
+    <div class="i4 f">Spinner.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># size: sm|md|lg</span></div>
+    <div class="i4 f">EmptyState.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># icon, title, description, optional CTA</span></div>
+    <div class="i4 f">Avatar.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># initials fallback, image, size variants</span></div>
+    <div class="i4 f">Tooltip.jsx</div>
+    <div class="i4 f">Dropdown.jsx</div>
+    <div class="i4 f">index.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># barrel export all UI components</span></div>
+
+    <div class="i3 d">layout/</div>
+    <div class="i4 f">AppShell.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># authenticated layout: sidebar + topbar + outlet</span></div>
+    <div class="i4 f">Sidebar.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># nav links, user avatar, collapse on mobile</span></div>
+    <div class="i4 f">TopBar.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># page title, notification bell, user menu</span></div>
+    <div class="i4 f">AuthLayout.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># centered card layout for login/register</span></div>
+    <div class="i4 f">ProtectedRoute.jsx&nbsp;&nbsp;&nbsp;<span class="c"># checks auth, redirects to /login if not</span></div>
+    <div class="i4 f">AdminRoute.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># checks role === 'admin', else 403 page</span></div>
+
+    <div class="i3 d">features/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Domain-specific feature components</span></div>
+    <div class="i4 f">dashboard/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># BalanceSummary, RecentTransactions, FXTicker</span></div>
+    <div class="i4 f">accounts/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># AccountCard, AccountList, CreateAccountModal</span></div>
+    <div class="i4 f">transactions/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># TransactionRow, TransactionFilters, TxnDetail</span></div>
+    <div class="i4 f">payments/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># TransferForm, BillPayForm, PaymentConfirm</span></div>
+    <div class="i4 f">loans/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># LoanCard, ApplyLoanForm, EMIScheduleTable</span></div>
+    <div class="i4 f">cards/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># VirtualCard, CardActions, IssueCardModal</span></div>
+    <div class="i4 f">notifications/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># NotificationList, NotificationItem</span></div>
+    <div class="i4 f">kyc/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># KYCStatus, DocumentUpload, KYCBanner</span></div>
+
+    <div class="i2 d">pages/</div>
+    <div class="i3 f">LoginPage.jsx</div>
+    <div class="i3 f">RegisterPage.jsx</div>
+    <div class="i3 f">DashboardPage.jsx</div>
+    <div class="i3 f">AccountsPage.jsx</div>
+    <div class="i3 f">TransactionsPage.jsx</div>
+    <div class="i3 f">PaymentsPage.jsx</div>
+    <div class="i3 f">LoansPage.jsx</div>
+    <div class="i3 f">CardsPage.jsx</div>
+    <div class="i3 f">ProfilePage.jsx</div>
+    <div class="i3 f">AdminPage.jsx</div>
+    <div class="i3 f">NotFoundPage.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># 404</span></div>
+    <div class="i3 f">ForbiddenPage.jsx&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># 403</span></div>
+
+    <div class="i2 d">hooks/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Custom React hooks — pure logic, no JSX</span></div>
+    <div class="i3 f">useAuth.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># wraps auth Zustand store</span></div>
+    <div class="i3 f">useAccounts.js</div>
+    <div class="i3 f">useTransactions.js</div>
+    <div class="i3 f">useNotifications.js&nbsp;&nbsp;<span class="c"># includes polling for unread count every 30s</span></div>
+    <div class="i3 f">useDebounce.js</div>
+    <div class="i3 f">useLocalStorage.js</div>
+    <div class="i3 f">usePagination.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># page, pageSize, totalPages, goTo, next, prev</span></div>
+
+    <div class="i2 d">store/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Zustand stores — client state only</span></div>
+    <div class="i3 f">auth.store.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># user, accessToken, refreshToken, actions</span></div>
+    <div class="i3 f">ui.store.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># sidebarOpen, theme (dark always), toastQueue</span></div>
+
+    <div class="i2 d">utils/</div>
+    <div class="i3 x">format.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># formatCurrency, maskAccount, formatDate (Section 2)</span></div>
+    <div class="i3 f">cn.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># export default function cn(...) { twMerge(clsx(...)) }</span></div>
+    <div class="i3 f">constants.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># TRANSACTION_TYPES, LOAN_STATUS, ACCOUNT_TYPES etc</span></div>
+    <div class="i3 f">queryKeys.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># factory functions for all react-query keys</span></div>
+    <div class="i3 f">validators.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># shared Zod schemas: loginSchema, transferSchema etc</span></div>
+
+    <div class="i2 f">App.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># router, QueryClientProvider, Toaster</span></div>
+    <div class="i2 f">main.jsx&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># ReactDOM.createRoot, StrictMode</span></div>
+    <div class="i2 f">index.css&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># @tailwind, global resets, scrollbar style</span></div>
+
+    <div class="i1 d">tests/</div>
+    <div class="i2 f">setup.js&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># vitest globals, @testing-library/jest-dom</span></div>
+    <div class="i2 f">mocks/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># MSW handlers for API mocking</span></div>
+    <div class="i2 f">components/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Component unit tests</span></div>
+    <div class="i2 f">pages/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c"># Page integration tests</span></div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ══════ SECTION 4 ══════ -->
+<section id="s4">
+  <h2><span class="sec-num">04</span>Core Setup Files</h2>
+
+  <h3>App.jsx — Root Setup</h3>
+  <pre><code><span class="kw">import</span> { createBrowserRouter, RouterProvider } <span class="kw">from</span> <span class="str">'react-router-dom'</span>;
+<span class="kw">import</span> { QueryClient, QueryClientProvider } <span class="kw">from</span> <span class="str">'@tanstack/react-query'</span>;
+<span class="kw">import</span> { Toaster } <span class="kw">from</span> <span class="str">'react-hot-toast'</span>;
+<span class="kw">import</span> AppShell <span class="kw">from</span> <span class="str">'./components/layout/AppShell'</span>;
+<span class="kw">import</span> ProtectedRoute <span class="kw">from</span> <span class="str">'./components/layout/ProtectedRoute'</span>;
+<span class="kw">import</span> AdminRoute <span class="kw">from</span> <span class="str">'./components/layout/AdminRoute'</span>;
+<span class="kw">import</span> AuthLayout <span class="kw">from</span> <span class="str">'./components/layout/AuthLayout'</span>;
+<span class="cmt">// ... import all pages</span>
+
+<span class="kw">const</span> queryClient = <span class="kw">new</span> QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: <span class="num">1000</span> * <span class="num">60</span>,      <span class="cmt">// 1 min — data is "fresh" for 1 min</span>
+      retry: <span class="num">1</span>,                    <span class="cmt">// retry once on failure</span>
+      refetchOnWindowFocus: <span class="kw">false</span>, <span class="cmt">// don't refetch on tab focus</span>
+    },
+    mutations: {
+      onError: (error) => {
+        toast.error(error?.message || <span class="str">'Something went wrong'</span>);
+      },
+    },
+  },
+});
+
+<span class="kw">const</span> router = createBrowserRouter([
+  {
+    path: <span class="str">'/'</span>,
+    element: &lt;ProtectedRoute /&gt;,
+    children: [{
+      element: &lt;AppShell /&gt;,
+      children: [
+        { index: <span class="kw">true</span>, element: &lt;DashboardPage /&gt; },
+        { path: <span class="str">'accounts'</span>, element: &lt;AccountsPage /&gt; },
+        { path: <span class="str">'transactions'</span>, element: &lt;TransactionsPage /&gt; },
+        { path: <span class="str">'payments'</span>, element: &lt;PaymentsPage /&gt; },
+        { path: <span class="str">'loans'</span>, element: &lt;LoansPage /&gt; },
+        { path: <span class="str">'cards'</span>, element: &lt;CardsPage /&gt; },
+        { path: <span class="str">'profile'</span>, element: &lt;ProfilePage /&gt; },
+        { path: <span class="str">'admin'</span>, element: &lt;AdminRoute /&gt;, children: [
+          { index: <span class="kw">true</span>, element: &lt;AdminPage /&gt; }
+        ]},
+      ],
+    }],
+  },
+  { path: <span class="str">'/login'</span>, element: &lt;AuthLayout&gt;&lt;LoginPage /&gt;&lt;/AuthLayout&gt; },
+  { path: <span class="str">'/register'</span>, element: &lt;AuthLayout&gt;&lt;RegisterPage /&gt;&lt;/AuthLayout&gt; },
+  { path: <span class="str">'*'</span>, element: &lt;NotFoundPage /&gt; },
+]);
+
+<span class="kw">export default function</span> <span class="fn">App</span>() {
+  <span class="kw">return</span> (
+    &lt;QueryClientProvider client={queryClient}&gt;
+      &lt;RouterProvider router={router} /&gt;
+      &lt;Toaster
+        position=<span class="str">"bottom-right"</span>
+        toastOptions={{ style: { background: <span class="str">'#161b27'</span>, color: <span class="str">'#e8eaf4'</span>, border: <span class="str">'1px solid #252c3f'</span> }}}
+      /&gt;
+    &lt;/QueryClientProvider&gt;
+  );
+}</code></pre>
+
+  <h3>api/client.js — Axios Instance</h3>
+  <pre><code><span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>;
+<span class="kw">import</span> toast <span class="kw">from</span> <span class="str">'react-hot-toast'</span>;
+<span class="kw">import</span> { useAuthStore } <span class="kw">from</span> <span class="str">'../store/auth.store'</span>;
+
+<span class="kw">const</span> client = axios.create({
+  baseURL: <span class="kw">import</span>.meta.env.VITE_API_URL || <span class="str">'http://localhost:3000/api'</span>,
+  timeout: <span class="num">15000</span>,
+  headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+});
+
+<span class="cmt">// REQUEST: attach JWT</span>
+client.interceptors.request.use((config) => {
+  <span class="kw">const</span> { accessToken } = useAuthStore.getState();
+  <span class="kw">if</span> (accessToken) {
+    config.headers.Authorization = <span class="str">`Bearer ${accessToken}`</span>;
+  }
+  <span class="kw">return</span> config;
+});
+
+<span class="cmt">// RESPONSE: normalise error shape, handle 401 token refresh</span>
+<span class="kw">let</span> refreshing = <span class="kw">null</span>;
+client.interceptors.response.use(
+  (res) => res.data,  <span class="cmt">// unwrap { success, data } — callers get data directly</span>
+  <span class="kw">async</span> (error) => {
+    <span class="kw">const</span> original = error.config;
+    <span class="kw">if</span> (error.response?.status === <span class="num">401</span> && !original._retry) {
+      original._retry = <span class="kw">true</span>;
+      <span class="kw">if</span> (!refreshing) {
+        refreshing = useAuthStore.getState().refreshTokens().finally(() => { refreshing = <span class="kw">null</span>; });
+      }
+      <span class="kw">await</span> refreshing;
+      <span class="kw">return</span> client(original);
+    }
+    <span class="kw">if</span> (error.response?.status === <span class="num">403</span>) {
+      window.location.href = <span class="str">'/forbidden'</span>;
+    }
+    <span class="cmt">// Normalise: throw { code, message } matching backend error shape</span>
+    <span class="kw">const</span> apiError = error.response?.data?.error || { code: <span class="str">'NETWORK_ERROR'</span>, message: error.message };
+    <span class="kw">return</span> Promise.reject(apiError);
+  }
+);
+
+<span class="kw">export default</span> client;</code></pre>
+
+  <h3>store/auth.store.js — Zustand Auth Store</h3>
+  <pre><code><span class="kw">import</span> { create } <span class="kw">from</span> <span class="str">'zustand'</span>;
+<span class="kw">import</span> { persist } <span class="kw">from</span> <span class="str">'zustand/middleware'</span>;
+<span class="kw">import</span> * <span class="kw">as</span> authApi <span class="kw">from</span> <span class="str">'../api/auth.api'</span>;
+
+<span class="kw">export const</span> useAuthStore = create(
+  persist(
+    (set, get) => ({
+      user: <span class="kw">null</span>,
+      accessToken: <span class="kw">null</span>,
+      refreshToken: <span class="kw">null</span>,
+      isAuthenticated: <span class="kw">false</span>,
+
+      login: <span class="kw">async</span> (credentials) => {
+        <span class="kw">const</span> { user, accessToken, refreshToken } = <span class="kw">await</span> authApi.login(credentials);
+        set({ user, accessToken, refreshToken, isAuthenticated: <span class="kw">true</span> });
+      },
+      logout: <span class="kw">async</span> () => {
+        <span class="kw">await</span> authApi.logout(get().refreshToken).catch(() => {});
+        set({ user: <span class="kw">null</span>, accessToken: <span class="kw">null</span>, refreshToken: <span class="kw">null</span>, isAuthenticated: <span class="kw">false</span> });
+        window.location.href = <span class="str">'/login'</span>;
+      },
+      refreshTokens: <span class="kw">async</span> () => {
+        <span class="kw">try</span> {
+          <span class="kw">const</span> { accessToken, refreshToken } = <span class="kw">await</span> authApi.refresh(get().refreshToken);
+          set({ accessToken, refreshToken });
+        } <span class="kw">catch</span> {
+          get().logout();
+        }
+      },
+      updateUser: (userData) => set({ user: { ...get().user, ...userData } }),
+    }),
+    { name: <span class="str">'neobank-auth'</span>, partialize: (s) => ({ refreshToken: s.refreshToken }) }
+    <span class="cmt">// only persist refreshToken in localStorage, keep accessToken in memory</span>
+  )
+);</code></pre>
+
+  <h3>utils/queryKeys.js — React Query Key Factory</h3>
+  <pre><code><span class="cmt">/** Centralised query key factory — prevents key string bugs */</span>
+<span class="kw">export const</span> queryKeys = {
+  accounts: {
+    all: [<span class="str">'accounts'</span>],
+    summary: [<span class="str">'accounts'</span>, <span class="str">'summary'</span>],
+    detail: (id) => [<span class="str">'accounts'</span>, id],
+  },
+  transactions: {
+    all: [<span class="str">'transactions'</span>],
+    byAccount: (accountId, filters) => [<span class="str">'transactions'</span>, accountId, filters],
+    detail: (id) => [<span class="str">'transactions'</span>, id],
+  },
+  payments: {
+    history: (filters) => [<span class="str">'payments'</span>, <span class="str">'history'</span>, filters],
+  },
+  loans: {
+    all: [<span class="str">'loans'</span>],
+    detail: (id) => [<span class="str">'loans'</span>, id],
+    schedule: (id) => [<span class="str">'loans'</span>, id, <span class="str">'schedule'</span>],
+  },
+  cards: {
+    all: [<span class="str">'cards'</span>],
+  },
+  notifications: {
+    all: [<span class="str">'notifications'</span>],
+    unreadCount: [<span class="str">'notifications'</span>, <span class="str">'unread'</span>],
+  },
+  fx: {
+    rates: (base) => [<span class="str">'fx'</span>, <span class="str">'rates'</span>, base],
+    history: (pair, days) => [<span class="str">'fx'</span>, <span class="str">'history'</span>, pair, days],
+  },
+  user: {
+    me: [<span class="str">'users'</span>, <span class="str">'me'</span>],
+  },
+  audit: {
+    logs: (filters) => [<span class="str">'audit'</span>, <span class="str">'logs'</span>, filters],
+  },
+};</code></pre>
+</section>
+
+<hr>
+
+<!-- ══════ SECTION 5 ══════ -->
+<section id="s5">
+  <h2><span class="sec-num">05</span>Page Specifications</h2>
+  <p>Each page spec below is a complete brief for the LLM. It includes: layout description, all components used, API calls (with React Query or mutations), form schemas, and visual notes.</p>
+
+  <!-- LOGIN -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(79,124,255,0.12)">🔐</div>
+      <div class="page-spec-info">
+        <h3>LoginPage.jsx — /login</h3>
+        <p>Centred card on dark bg. NeoBank logo at top. Email + password form. Link to /register. No authenticated nav.</p>
+        <div><span class="badge b-blue">AuthLayout</span><span class="badge b-teal">No auth required</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Layout</h4>
+      <p>Full screen dark background. Centred column, max-w-sm. Logo (text "NeoBank" in brand-500, font-mono). Card (surface-card, rounded-xl, p-8). Below card: "Don't have an account? Register" link.</p>
+
+      <h4>Form (react-hook-form + zod)</h4>
+      <pre><code><span class="kw">const</span> loginSchema = zod.object({
+  email:    zod.string().email(<span class="str">'Valid email required'</span>),
+  password: zod.string().min(<span class="num">8</span>, <span class="str">'Min 8 characters'</span>),
+});</code></pre>
+
+      <h4>API Call</h4>
+      <pre><code><span class="kw">const</span> mutation = useMutation({
+  mutationFn: authApi.login,
+  onSuccess: ({ user, accessToken, refreshToken }) => {
+    useAuthStore.getState().login({ user, accessToken, refreshToken });
+    navigate(<span class="str">'/'</span>);
+  },
+  onError: (err) => toast.error(err.message),
+});</code></pre>
+
+      <h4>Visual Notes</h4>
+      <p>Show/hide password toggle (Eye icon from lucide). Loading spinner in submit button during mutation. Error from server displayed as red helper below the password field. After success: fade out, navigate to /.</p>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(0,201,170,0.1)">✍️</div>
+      <div class="page-spec-info">
+        <h3>RegisterPage.jsx — /register</h3>
+        <p>Multi-step form (2 steps). Step 1: personal info. Step 2: create password. Progress indicator at top.</p>
+        <div><span class="badge b-blue">AuthLayout</span><span class="badge b-teal">2-step flow</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Form Steps</h4>
+      <p>Step 1 fields: fullName (required, min 2), email (email format), phone (optional, E.164). Step 2 fields: password (min 8, must contain uppercase + number + special char), confirmPassword (must match). Use local component state for step tracking (not router).</p>
+
+      <h4>Zod Schemas</h4>
+      <pre><code><span class="kw">const</span> step1Schema = zod.object({ fullName: ..., email: ..., phone: ... });
+<span class="kw">const</span> step2Schema = zod.object({
+  password: zod.string()
+    .min(<span class="num">8</span>)
+    .regex(<span class="str">/[A-Z]/</span>, <span class="str">'Need uppercase'</span>)
+    .regex(<span class="str">/[0-9]/</span>, <span class="str">'Need number'</span>)
+    .regex(<span class="str">/[^A-Za-z0-9]/</span>, <span class="str">'Need special char'</span>),
+  confirmPassword: zod.string(),
+}).refine((d) => d.password === d.confirmPassword, {
+  message: <span class="str">'Passwords must match'</span>, path: [<span class="str">'confirmPassword'</span>],
+});</code></pre>
+
+      <h4>API Calls (sequential)</h4>
+      <pre><code><span class="num">1.</span> POST /auth/register → { user, accessToken, refreshToken }
+<span class="num">2.</span> POST /kyc/initiate  → starts KYC process in background
+   Both called inside a single async onSubmit handler.</code></pre>
+
+      <h4>Password Strength Indicator</h4>
+      <p>Live password strength bar below password input: 4 segments (red → amber → yellow → green). Evaluate on each keystroke using zod.safeParse(). No library needed.</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(99,102,241,0.12)">📊</div>
+      <div class="page-spec-info">
+        <h3>DashboardPage.jsx — / (index)</h3>
+        <p>Main landing page post-login. Shows balance summary, recent transactions, balance chart, FX ticker, and KYC banner if unverified.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-teal">Protected</span><span class="badge b-amber">Data-heavy</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Layout (3 columns on desktop, stack on mobile)</h4>
+      <p>Top row: 4 summary stat cards side-by-side. Middle left (2/3 width): Balance over time chart + Recent Transactions table. Middle right (1/3 width): Quick Actions card + FX Rate Ticker. Bottom: KYC warning banner (only if kycStatus !== 'verified').</p>
+
+      <h4>API Calls (parallel with Promise.all via React Query)</h4>
+      <pre><code><span class="kw">const</span> { data: summary }      = useQuery({ queryKey: queryKeys.accounts.summary, queryFn: accountsApi.getSummary });
+<span class="kw">const</span> { data: recentTxns }   = useQuery({ queryKey: queryKeys.transactions.byAccount(<span class="kw">null</span>, { limit: <span class="num">5</span> }), queryFn: ... });
+<span class="kw">const</span> { data: fxRates }      = useQuery({ queryKey: queryKeys.fx.rates(<span class="str">'USD'</span>), queryFn: fxApi.getRates, refetchInterval: <span class="num">30000</span> });
+<span class="kw">const</span> { data: notifications } = useQuery({ queryKey: queryKeys.notifications.unreadCount, queryFn: ... });</code></pre>
+
+      <h4>Summary Cards</h4>
+      <p>Total Balance (sum all accounts, large font-mono display), Monthly Spend (red if over budget), Active Accounts (count), Pending Payments (count). All show Skeleton while loading.</p>
+
+      <h4>Balance Chart (Recharts)</h4>
+      <pre><code><span class="cmt">// AreaChart: last 30 days balance trend</span>
+&lt;AreaChart data={balanceHistory}&gt;
+  &lt;defs&gt;
+    &lt;linearGradient id=<span class="str">"balanceGrad"</span>&gt;
+      &lt;stop offset=<span class="str">"5%"</span> stopColor=<span class="str">"#6366f1"</span> stopOpacity={<span class="num">0.3</span>}/&gt;
+      &lt;stop offset=<span class="str">"95%"</span> stopColor=<span class="str">"#6366f1"</span> stopOpacity={<span class="num">0</span>}/&gt;
+    &lt;/linearGradient&gt;
+  &lt;/defs&gt;
+  &lt;Area type=<span class="str">"monotone"</span> dataKey=<span class="str">"balance"</span> stroke=<span class="str">"#6366f1"</span> fill=<span class="str">"url(#balanceGrad)"</span>/&gt;
+  &lt;XAxis dataKey=<span class="str">"date"</span> tickFormatter={formatDate} /&gt;
+  &lt;YAxis tickFormatter={(v) => formatCurrency(v)} /&gt;
+  &lt;Tooltip formatter={(v) => formatCurrency(v)} /&gt;
+&lt;/AreaChart&gt;</code></pre>
+
+      <h4>Quick Actions</h4>
+      <p>Pill buttons: "Send Money" → navigate /payments, "Pay Bills" → navigate /payments?tab=bill, "Apply for Loan" → navigate /loans, "View Cards" → navigate /cards. Each has a lucide icon.</p>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(0,201,170,0.1)">🏦</div>
+      <div class="page-spec-info">
+        <h3>AccountsPage.jsx — /accounts</h3>
+        <p>List of all bank accounts. Create new account modal. Click account to see balance detail and mini transaction history.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-teal">Protected</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Account Card Design</h4>
+      <p>Each account: gradient pill header (brand-700 to brand-600), account number (masked), account type badge, balance (large font-mono). Footer: IFSC code, status badge, "View Transactions" button. Card width fills column.</p>
+
+      <h4>Create Account Modal</h4>
+      <pre><code>Fields: type (Select: savings | current | fixed deposit)
+Fixed deposit only: amount (number, min $100), tenure (select: 3/6/12/24 months)
+Schema: zod.object({ type: zod.enum([...]), ... })</code></pre>
+
+      <h4>API Calls</h4>
+      <pre><code>GET /accounts → useQuery(['accounts'])
+POST /accounts → useMutation → invalidateQueries(['accounts']) on success</code></pre>
+
+      <h4>Account Detail Panel</h4>
+      <p>Click account card → slide-in right panel (not a new page). Shows full account number, sort code, IFSC, balance history mini-chart (7 days, Recharts SparkLine), and last 10 transactions list.</p>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(245,166,35,0.1)">📒</div>
+      <div class="page-spec-info">
+        <h3>TransactionsPage.jsx — /transactions</h3>
+        <p>Full transaction ledger with filters, search, pagination, and CSV export. Account selector at top.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-amber">Paginated</span><span class="badge b-teal">Filterable</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Filter Bar</h4>
+      <p>Inline horizontal filters: Account selector (dropdown from useAccounts), Date Range (from–to date pickers), Type (All | Transfer | Payment | Fee | Interest), Amount range (min–max sliders). Filters debounced 300ms before re-querying. Active filters shown as dismissible tags below the bar.</p>
+
+      <h4>Transaction Table Columns</h4>
+      <div class="tbl-wrap"><table>
+        <tr><th>Column</th><th>Content</th><th>Notes</th></tr>
+        <tr><td>Date</td><td>formatDate(createdAt)</td><td>+formatRelative tooltip on hover</td></tr>
+        <tr><td>Description</td><td>description or type label</td><td>Truncate at 40 chars</td></tr>
+        <tr><td>Reference</td><td>referenceNo</td><td>font-mono text-xs ink-secondary</td></tr>
+        <tr><td>Type</td><td>Badge component</td><td>Color by type</td></tr>
+        <tr><td>Amount</td><td>formatCurrency</td><td>Red if debit, green if credit, font-mono text-right</td></tr>
+        <tr><td>Status</td><td>Badge: completed|failed|pending|reversed</td><td>—</td></tr>
+      </table></div>
+
+      <h4>API Call (paginated)</h4>
+      <pre><code><span class="kw">const</span> { data, isLoading } = useQuery({
+  queryKey: queryKeys.transactions.byAccount(selectedAccountId, filters),
+  queryFn: () => transactionsApi.getTransactions({ accountId: selectedAccountId, ...filters, page, limit: <span class="num">20</span> }),
+  keepPreviousData: <span class="kw">true</span>,  <span class="cmt">// smooth pagination — old data shown while fetching next</span>
+});</code></pre>
+
+      <h4>CSV Export</h4>
+      <p>Button "Export CSV" in top-right. On click: call GET /transactions/statement?accountId=&month= → download via a tag with blob URL. Show loading toast during fetch.</p>
+    </div>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(99,102,241,0.12)">💸</div>
+      <div class="page-spec-info">
+        <h3>PaymentsPage.jsx — /payments</h3>
+        <p>Two-tab interface: Fund Transfer + Bill Pay. Confirmation step before submit. Payment history table below.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-red">Mutations — require Idempotency-Key</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Tab 1 — Fund Transfer Form</h4>
+      <pre><code>Fields:
+  fromAccount: Select from user's accounts (shows balance)
+  toAccountNo: text, 16-digit, numeric only
+  toIfsc:      text, 11-char uppercase, regex /^[A-Z]{4}0[A-Z0-9]{6}$/
+  amount:      number, min 1, max fromAccount.balance
+  remarks:     text, optional, max 100 chars
+
+Zod schema enforces all above + cross-field: amount &lt;= fromAccount.balance</code></pre>
+
+      <h4>Confirmation Step</h4>
+      <p>Before submit: show a summary modal — "You are about to send $X.XX to account ···4242". Red-tinted confirm button. On confirm: generate UUID idempotencyKey, set header, call API. On success: show confetti animation + navigate to /transactions.</p>
+
+      <h4>Tab 2 — Bill Pay Form</h4>
+      <pre><code>Fields:
+  fromAccount: Select
+  biller:      Select (Electricity | Water | Internet | Insurance | Rent)
+  billerId:    text, consumer number
+  amount:      number</code></pre>
+
+      <h4>Idempotency Key Pattern</h4>
+      <pre><code><span class="kw">import</span> { v4 as uuidv4 } <span class="kw">from</span> <span class="str">'uuid'</span>;
+
+<span class="kw">const</span> handleSubmit = <span class="kw">async</span> (formData) => {
+  <span class="kw">const</span> idempotencyKey = uuidv4();
+  <span class="kw">await</span> paymentsApi.transfer(formData, { headers: { <span class="str">'Idempotency-Key'</span>: idempotencyKey } });
+};</code></pre>
+
+      <h4>Payment History Table</h4>
+      <p>Below the form: last 20 payments. Columns: Date, To, Amount, Status. Clicking a row shows a slide-out detail panel with full payment info and transaction reference.</p>
+    </div>
+  </div>
+
+  <!-- LOANS -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(196,107,255,0.12)">📋</div>
+      <div class="page-spec-info">
+        <h3>LoansPage.jsx — /loans</h3>
+        <p>Active loans list, EMI calculator, loan application form, and repayment schedule table.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-amber">EMI Calculator</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Loan Card Design</h4>
+      <p>Each loan: type badge (personal/home/auto/education), principal amount large, status badge, interest rate + tenure, progress bar showing repaid/remaining. "View Schedule" + "Make Payment" buttons.</p>
+
+      <h4>Live EMI Calculator</h4>
+      <p>Interactive panel (always visible on desktop, collapsible on mobile): sliders for Principal (1k–50k), Rate (5%–24%), Tenure (6–60 months). Live calculation updates on every slider change. Display: monthly EMI (large, font-mono), total interest, total payment. Use the formula: <code>EMI = P × r × (1+r)^n / ((1+r)^n - 1)</code> where r = annualRate/12/100.</p>
+
+      <h4>Apply for Loan Form</h4>
+      <pre><code>Fields: type (Select), amount (number), tenureMonths (Select), purpose (textarea),
+        accountId (Select — disbursement account)
+KYC gate: if kycStatus !== 'verified', disable form, show banner "Complete KYC to apply"</code></pre>
+
+      <h4>EMI Schedule Table (modal or slide-out)</h4>
+      <p>Columns: #, Due Date, EMI Amount, Principal, Interest, Balance. Highlight overdue rows in red. Show totals row at bottom. Export to PDF button (use browser print API).</p>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(240,96,96,0.1)">💳</div>
+      <div class="page-spec-info">
+        <h3>CardsPage.jsx — /cards</h3>
+        <p>Visual virtual card display with freeze/unfreeze toggle, spending limits, and card transaction history.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-red">Sensitive — mask PAN</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Virtual Card Visual Component</h4>
+      <p>CSS-styled credit card shape (width 340px, aspect 1.586:1, rounded-2xl). Dark gradient background (brand-900 to slate-900 — exception to no-gradient rule, card is visual). Logo top-right (NeoBank text). Card number: masked <code>···· ···· ···· 4242</code> in font-mono. Cardholder name. Expiry MM/YY. Chip graphic (SVG gold rectangle). Frozen state: grayscale filter + "FROZEN" watermark overlay.</p>
+
+      <h4>Card Actions</h4>
+      <p>Below the card: row of action buttons: Freeze/Unfreeze (toggle, red when active), Set Limit (opens modal with daily/monthly sliders), View PIN (shows masked input — mock: always shows ****), Report Lost (opens confirmation, then disables card).</p>
+
+      <h4>Spending Limits Modal</h4>
+      <pre><code>Fields:
+  dailyLimit:   range slider $100–$10,000, step $100
+  monthlyLimit: range slider $500–$50,000, step $500
+Display current usage: "Used $432 of $1,000 today" progress bar</code></pre>
+
+      <h4>Issue New Card Modal</h4>
+      <pre><code>Fields: type (debit|credit), linkedAccountId (Select), creditLimit? (if credit)
+On success: animate card flip reveal, show new card in list</code></pre>
+
+      <h4>Card Transaction History</h4>
+      <p>Below card: last 10 card transactions. Merchant name, amount, date, category icon. Same table style as TransactionsPage.</p>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(79,124,255,0.12)">👤</div>
+      <div class="page-spec-info">
+        <h3>ProfilePage.jsx — /profile</h3>
+        <p>Personal info, KYC document upload, change password, notification preferences.</p>
+        <div><span class="badge b-blue">AppShell</span><span class="badge b-teal">Tabbed sections</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Tabs</h4>
+      <p>Tab 1: Personal Info — edit fullName, phone, address fields. Avatar upload (drag-drop or click, preview before save). Tab 2: Security — change password form (currentPassword, newPassword, confirmPassword). Session list (mocked: 2–3 device entries). Tab 3: KYC — status banner, document upload (drag-drop, accept image/pdf, max 5MB). Tab 4: Notifications — toggle preferences (email, in-app) per event type.</p>
+
+      <h4>Avatar Upload</h4>
+      <pre><code><span class="cmt">// Drag-drop zone with react-hook-form Controller</span>
+<span class="kw">const</span> onDrop = (files) => {
+  <span class="kw">const</span> file = files[<span class="num">0</span>];
+  <span class="kw">const</span> preview = URL.createObjectURL(file);
+  setPreview(preview);  <span class="cmt">// show preview immediately</span>
+  setValue(<span class="str">'avatar'</span>, file);  <span class="cmt">// set in form state</span>
+};
+<span class="cmt">// Submit: FormData with avatar file, multipart/form-data</span></code></pre>
+
+      <h4>KYC Document Upload</h4>
+      <p>Two upload zones: ID Front, ID Back (or passport single). Show upload status per document: idle → uploading (progress bar) → uploaded (green tick) → error (red with retry). Submit KYC button activates only when both documents uploaded.</p>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="page-spec">
+    <div class="page-spec-header">
+      <div class="page-spec-icon" style="background:rgba(245,166,35,0.1)">🛡️</div>
+      <div class="page-spec-info">
+        <h3>AdminPage.jsx — /admin</h3>
+        <p>Admin-only dashboard. User management, KYC review queue, audit logs, fraud alerts. Role-guarded at route level.</p>
+        <div><span class="badge b-red">Admin role required</span><span class="badge b-amber">4 sub-sections</span></div>
+      </div>
+    </div>
+    <div class="page-spec-body">
+      <h4>Sub-sections (vertical tabs in sidebar)</h4>
+      <p>Users — searchable, filterable table of all users. KYC Queue — list of pending KYC submissions with approve/reject buttons and document preview. Audit Logs — searchable, date-filterable read-only log table. Fraud Alerts — list of flagged transactions with risk score and details.</p>
+
+      <h4>Users Table</h4>
+      <pre><code>Columns: Name, Email, KYC Status (Badge), Account Count, Joined Date, Status (active/inactive), Actions
+Actions: View Profile (slide-out), Activate/Deactivate toggle
+Filter: search by name/email, filter by kycStatus, filter by isActive</code></pre>
+
+      <h4>KYC Review</h4>
+      <p>Each pending KYC card: user name, email, submitted date, document thumbnails (click to full screen). Two action buttons: "Approve" (green) + "Reject" (opens modal with required remarks textarea). On action: PATCH /kyc/:id/review + optimistic UI update.</p>
+
+      <h4>Audit Logs</h4>
+      <p>Table: Event Type (badge), Actor (name or "system"), Target, Timestamp, IP. Date range filter. Full-text search. No actions — read-only. "Export CSV" button at top.</p>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- ══════ SECTION 6 ══════ -->
+<section id="s6">
+  <h2><span class="sec-num">06</span>Code Quality Standards</h2>
+
+  <h3>Component Architecture Rules</h3>
+  <pre><code><span class="cmt">// ✅ CORRECT — Thin page, fat feature component</span>
+<span class="cmt">// pages/AccountsPage.jsx — ONLY layout and data orchestration</span>
+<span class="kw">export default function</span> <span class="fn">AccountsPage</span>() {
+  <span class="kw">const</span> { data: accounts, isLoading } = useQuery({...});
+  <span class="kw">return</span> (
+    &lt;PageLayout title=<span class="str">"Accounts"</span> action={&lt;CreateAccountButton /&gt;}&gt;
+      &lt;AccountList accounts={accounts} isLoading={isLoading} /&gt;
+    &lt;/PageLayout&gt;
+  );
+}
+
+<span class="cmt">// ✅ CORRECT — Feature component handles its own logic</span>
+<span class="cmt">// features/accounts/AccountList.jsx</span>
+<span class="kw">export function</span> <span class="fn">AccountList</span>({ accounts, isLoading }) {
+  <span class="kw">if</span> (isLoading) <span class="kw">return</span> &lt;AccountListSkeleton /&gt;;
+  <span class="kw">if</span> (!accounts?.length) <span class="kw">return</span> &lt;EmptyState title=<span class="str">"No accounts yet"</span> /&gt;;
+  <span class="kw">return</span> &lt;div className=<span class="str">"grid grid-cols-1 md:grid-cols-2 gap-4"</span>&gt;
+    {accounts.map((account) => &lt;AccountCard key={account.id} account={account} /&gt;)}
+  &lt;/div&gt;;
+}</code></pre>
+
+  <h3>Prop Types &amp; JSDoc</h3>
+  <pre><code><span class="kw">import</span> PropTypes <span class="kw">from</span> <span class="str">'prop-types'</span>;
+
+<span class="cmt">/**
+ * Displays a bank account card with balance and quick actions.
+ * @param {Object} props
+ * @param {{ id: string, accountNo: string, type: string, balance: number, status: string }} props.account
+ * @param {() => void} props.onViewTransactions
+ */</span>
+<span class="kw">export function</span> <span class="fn">AccountCard</span>({ account, onViewTransactions }) { ... }
+
+AccountCard.propTypes = {
+  account: PropTypes.shape({
+    id:        PropTypes.string.isRequired,
+    accountNo: PropTypes.string.isRequired,
+    type:      PropTypes.oneOf([<span class="str">'savings'</span>, <span class="str">'current'</span>, <span class="str">'fd'</span>]).isRequired,
+    balance:   PropTypes.number.isRequired,
+    status:    PropTypes.string.isRequired,
+  }).isRequired,
+  onViewTransactions: PropTypes.func,
+};</code></pre>
+
+  <h3>Error Boundary (wrap every page)</h3>
+  <pre><code><span class="cmt">// components/ui/ErrorBoundary.jsx — class component (only place class is allowed)</span>
+<span class="kw">class</span> <span class="fn">ErrorBoundary</span> <span class="kw">extends</span> React.Component {
+  state = { hasError: <span class="kw">false</span>, error: <span class="kw">null</span> };
+  <span class="kw">static</span> getDerivedStateFromError(error) { <span class="kw">return</span> { hasError: <span class="kw">true</span>, error }; }
+  render() {
+    <span class="kw">if</span> (this.state.hasError) <span class="kw">return</span> (
+      &lt;div className=<span class="str">"flex flex-col items-center justify-center min-h-[400px] gap-4"</span>&gt;
+        &lt;p className=<span class="str">"text-ink-secondary"</span>&gt;Something went wrong.&lt;/p&gt;
+        &lt;Button onClick={() => window.location.reload()}&gt;Reload&lt;/Button&gt;
+      &lt;/div&gt;
+    );
+    <span class="kw">return</span> this.props.children;
+  }
+}</code></pre>
+
+  <h3>Accessibility Checklist (every component)</h3>
+  <div class="card-grid cols-2">
+    <div class="card"><div class="card-title">Keyboard navigation</div><p>All interactive elements reachable via Tab. Modals trap focus (first focusable element gets focus on open, Esc closes). Dropdowns: Arrow keys navigate, Enter selects, Esc closes.</p></div>
+    <div class="card"><div class="card-title">ARIA labels</div><p>Buttons with only icons: <code>aria-label="Freeze card"</code>. Status badges: <code>role="status"</code>. Loading spinners: <code>aria-live="polite" aria-busy="true"</code>. Modals: <code>role="dialog" aria-modal="true" aria-labelledby</code>.</p></div>
+    <div class="card"><div class="card-title">Color contrast</div><p>All text meets WCAG AA (4.5:1 for normal, 3:1 for large). Never use color alone to convey meaning — always pair with icon or text. Status colors paired with labels.</p></div>
+    <div class="card"><div class="card-title">Form labels</div><p>Every input must have a visible <code>&lt;label&gt;</code> (not just placeholder). Errors associated with <code>aria-describedby</code> pointing to the error element's id. Required fields: <code>aria-required="true"</code>.</p></div>
+  </div>
+
+  <h3>Performance Rules</h3>
+  <pre><code><span class="cmt">// 1. Lazy load every page — no page code loaded until navigated to</span>
+<span class="kw">const</span> DashboardPage = lazy(() => <span class="kw">import</span>(<span class="str">'./pages/DashboardPage'</span>));
+<span class="cmt">// Wrap router in &lt;Suspense fallback={&lt;PageLoadingSkeleton /&gt;}&gt;</span>
+
+<span class="cmt">// 2. Memoize expensive computations</span>
+<span class="kw">const</span> totalBalance = useMemo(
+  () => accounts?.reduce((sum, a) => sum + a.balance, <span class="num">0</span>) || <span class="num">0</span>,
+  [accounts]
+);
+
+<span class="cmt">// 3. Stable callbacks — avoid re-renders in children</span>
+<span class="kw">const</span> handleDelete = useCallback((id) => { <span class="cmt">/* ... */</span> }, [mutation]);
+
+<span class="cmt">// 4. Image optimization — always set width + height on img tags
+// 5. Virtualize long lists — use react-window if list > 100 items</span></code></pre>
+
+  <h3>Dockerfile (Frontend)</h3>
+  <pre><code><span class="cmt"># Stage 1: build</span>
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
+RUN npm run build
+
+<span class="cmt"># Stage 2: serve with nginx</span>
+FROM nginx:alpine
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code></pre>
+
+  <pre><code><span class="cmt"># nginx.conf — SPA routing + proxy /api to gateway</span>
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  <span class="cmt"># All unknown paths → index.html (client-side routing)</span>
+  location / { try_files $uri $uri/ /index.html; }
+
+  <span class="cmt"># Proxy API calls to gateway (avoids CORS in production)</span>
+  location /api/ {
+    proxy_pass http://api-gateway:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+}</code></pre>
+</section>
+
+<hr>
+
+<!-- ══════ SECTION 7 — MASTER PROMPT ══════ -->
+<section id="s7">
+  <h2><span class="sec-num">07</span>Master LLM Prompt</h2>
+
+  <div class="notice"><strong>How to use:</strong><p>Copy the entire prompt block below. Paste into your LLM (GPT-4o, Claude Opus, Gemini Ultra etc). The prompt is complete and self-contained — all context is embedded. You can optionally append one of the per-page sub-prompts at the end to generate pages individually and in more detail.</p></div>
+
+  <div class="prompt-block">
+    <div class="prompt-header"><div class="dot"></div><span>Master Frontend Generation Prompt</span></div>
+    <div class="prompt-body">You are a senior React frontend engineer with 8+ years of experience building fintech products. Your job is to generate the COMPLETE, production-grade NeoBank banking frontend application. Every file must be fully written — no placeholders, no "// TODO", no "implement this later". The code must run immediately after npm install && npm run dev.
+
+════════════════════════════════
+PROJECT IDENTITY
+════════════════════════════════
+App name:       NeoBank
+Description:    Digital banking SPA — customers can view accounts, send money, apply for loans, manage virtual cards, and track spending
+Target users:   Retail bank customers (ages 25–55, mobile-first)
+Backend:        12 Node.js microservices behind API Gateway at http://localhost:3000/api
+Auth:           JWT (access token in memory, refresh token in localStorage under key 'neobank-auth')
+Design:         Dark-first fintech — deep navy bg (#0f1117), white type, electric indigo accent (#6366f1)
+
+════════════════════════════════
+TECH STACK (exact versions)
+════════════════════════════════
+react@^18.3, react-dom@^18.3
+vite@^5.4
+react-router-dom@^6.26          (createBrowserRouter, nested routes)
+@tanstack/react-query@^5.56     (ALL server state — no useState for API data)
+axios@^1.7                      (single instance, two interceptors)
+zustand@^4.5                    (auth + UI state ONLY)
+react-hook-form@^7.53           (ALL forms)
+zod@^3.23                       (ALL validation schemas)
+@hookform/resolvers@^3.9        (zod resolver bridge)
+recharts@^2.12                  (charts)
+tailwindcss@^3.4                (utility CSS + custom design tokens)
+lucide-react@^0.447             (icons, always 20px stroke-width={1.5})
+date-fns@^3.6                   (date formatting)
+clsx@latest + tailwind-merge@latest (use through cn() utility)
+react-hot-toast@^2.4            (notifications)
+uuid@latest                     (idempotency keys for payment mutations)
+prop-types@latest               (runtime prop validation)
+
+════════════════════════════════
+UNIVERSAL CODING STANDARDS
+════════════════════════════════
+LANGUAGE:
+- ES Modules (import/export) throughout — no CommonJS require()
+- React 18 functional components ONLY — no class components except ErrorBoundary
+- No TypeScript — plain JavaScript with PropTypes + JSDoc
+- 'use strict' not required — modules are strict by default
+
+NAMING:
+- Variables/functions: camelCase
+- Components/pages: PascalCase  
+- Files: PascalCase.jsx for components, camelCase.js for utils/hooks/stores
+- Constants: UPPER_SNAKE_CASE in utils/constants.js
+- CSS: Tailwind utilities only, no custom class names except in index.css global resets
+
+CODE QUALITY:
+- ESLint Airbnb config + react-hooks plugin
+- Prettier: singleQuote: true, semi: true, tabWidth: 2, trailingComma: 'es5'
+- Max 200 lines per component — extract sub-components if longer
+- Every exported function/component must have JSDoc comment
+- PropTypes defined on every component
+- No console.log in production code — use react-hot-toast for user feedback
+
+REACT PATTERNS:
+- Custom hooks in hooks/ for all non-trivial logic (> 5 lines of logic)
+- React Query for ALL async data — no useEffect+fetch patterns
+- Zustand ONLY for: auth tokens, user object, UI state (sidebar, theme)
+- useCallback on all event handlers passed as props to prevent child re-renders
+- useMemo for computed values from arrays (totals, filtered lists)
+- Lazy load every page with React.lazy() + Suspense
+
+FORMS (mandatory patterns):
+- Always: useForm({ resolver: zodResolver(schema) })
+- Never: controlled inputs with useState
+- All form errors displayed below their field via formState.errors
+- Submit button: disabled + loading spinner while mutation is pending
+- On success: reset() the form + toast.success() + navigate or close modal
+- On error: toast.error(error.message) — never alert()
+
+API LAYER:
+- All API functions in src/api/ — one file per backend service
+- Every function returns response.data (axios interceptor already unwraps)
+- Functions are named: verb + noun (getAccounts, createAccount, deleteCard)
+- Error shape from backend: { code: string, message: string } — already normalised by interceptor
+
+STATE MANAGEMENT:
+- Server state (API data): React Query ONLY
+- Global client state: Zustand stores (auth.store.js, ui.store.js)
+- Local UI state: useState (modals open/closed, form steps, selected tab)
+- URL state: useSearchParams for filters/pagination that should survive refresh
+
+FINANCIAL DISPLAY (never violate these):
+- All currency values: Intl.NumberFormat or formatCurrency() from utils/format.js
+- Account numbers: always masked — maskAccount() shows last 4 only
+- Card PANs: always masked — maskCard() shows last 4 only
+- Negative amounts: text-red-400 (status error color)
+- Positive amounts: text-ink-primary (default)
+- All monetary inputs: step="0.01", min="0", type="number"
+
+SECURITY:
+- Access token NEVER in localStorage — memory only via Zustand (lost on refresh, restored by refreshToken flow)
+- Refresh token in localStorage via Zustand persist middleware
+- No sensitive data in URL query params (no ?token=xyz)
+- XSS: never use dangerouslySetInnerHTML
+- CSRF: all mutations use Axios (not fetch) with Authorization header
+
+════════════════════════════════
+DESIGN SYSTEM
+════════════════════════════════
+COLORS (define in tailwind.config.js extend.colors):
+  surface.DEFAULT = '#0f1117'   // page bg
+  surface.card    = '#161b27'   // card bg  
+  surface.elevated= '#1c2233'   // hover state bg
+  surface.border  = '#252c3f'   // all borders
+  surface.input   = '#0d111a'   // form inputs
+  brand.500       = '#6366f1'   // primary accent (indigo)
+  brand.600       = '#4f46e5'   // hover state for brand
+  brand.400       = '#818cf8'   // light brand
+  ink.primary     = '#e8eaf4'   // headings, important text
+  ink.secondary   = '#8b93aa'   // labels, captions
+  ink.tertiary    = '#4a5169'   // placeholders, disabled
+  status.success  = '#22c55e'
+  status.warning  = '#f59e0b'
+  status.error    = '#ef4444'
+  status.info     = '#3b82f6'
+
+TYPOGRAPHY:
+  fontFamily.sans = ['Inter', 'system-ui', 'sans-serif']
+  fontFamily.mono = ['JetBrains Mono', 'Fira Code', 'monospace']
+  Load both from Google Fonts in index.html
+
+COMPONENT RULES:
+  Cards:     bg-surface-card border border-surface-border rounded-lg p-5 hover:bg-surface-elevated hover:border-brand-500/30 transition-colors duration-150
+  Buttons:   rounded-md font-medium transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed
+  Inputs:    bg-surface-input border border-surface-border rounded-md px-4 h-11 text-ink-primary placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
+  Badges:    inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full uppercase tracking-wide
+  Modals:    fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50
+  Tables:    w-full text-sm — thead: bg-surface-elevated text-ink-secondary uppercase text-xs tracking-wider — tbody hover: hover:bg-surface-elevated
+
+NO: gradients on UI chrome, box-shadow (use border instead), custom CSS files per component, inline styles except for dynamic values
+
+════════════════════════════════
+FILE STRUCTURE (generate all of these)
+════════════════════════════════
+frontend/
+├── index.html                  (Inter + JetBrains Mono from Google Fonts)
+├── vite.config.js              (path alias @/ → src/, proxy /api → localhost:3000)
+├── tailwind.config.js          (full design token config above)
+├── postcss.config.js
+├── eslint.config.js
+├── .prettierrc
+├── .env.example
+├── Dockerfile                  (multi-stage: node build + nginx serve)
+├── nginx.conf                  (SPA routing + /api proxy)
+├── package.json
+└── src/
+    ├── api/
+    │   ├── client.js           (axios instance + interceptors)
+    │   ├── auth.api.js         (login, register, refresh, logout, forgotPassword, resetPassword, changePassword)
+    │   ├── accounts.api.js     (getAccounts, createAccount, getAccountSummary, getAccountDetail)
+    │   ├── transactions.api.js (getTransactions, getTransaction, internalTransfer, getStatement)
+    │   ├── payments.api.js     (transfer, billPay, getPaymentHistory, getPayment, cancelPayment)
+    │   ├── loans.api.js        (getLoans, applyLoan, getLoan, getSchedule, repayLoan)
+    │   ├── cards.api.js        (getCards, issueCard, freezeCard, setLimit, getCardTransactions)
+    │   ├── users.api.js        (getMe, updateProfile, uploadAvatar)
+    │   ├── notifications.api.js(getNotifications, markRead, markAllRead, getUnreadCount)
+    │   ├── kyc.api.js          (initiateKYC, uploadDocument, getKycStatus)
+    │   ├── fx.api.js           (getRates, convertCurrency, getHistory, getSupportedCurrencies)
+    │   └── audit.api.js        (getLogs, getReport — admin only)
+    ├── components/
+    │   ├── ui/
+    │   │   ├── Button.jsx       (variant: primary|secondary|ghost|danger, size: sm|md|lg, loading, disabled)
+    │   │   ├── Input.jsx        (label, error, helper, prefixIcon, suffixIcon, all input props)
+    │   │   ├── Select.jsx       (label, error, options array {value,label}, placeholder)
+    │   │   ├── Card.jsx         (children, className, hover, onClick)
+    │   │   ├── Badge.jsx        (variant: success|warning|error|info|pending|default, children)
+    │   │   ├── Modal.jsx        (isOpen, onClose, title, children, size: sm|md|lg)
+    │   │   ├── Skeleton.jsx     (width, height, className — animated pulse placeholder)
+    │   │   ├── Spinner.jsx      (size: sm|md|lg, color)
+    │   │   ├── EmptyState.jsx   (icon, title, description, action)
+    │   │   ├── Avatar.jsx       (name, src, size: sm|md|lg)
+    │   │   ├── ErrorBoundary.jsx(class component, wraps pages)
+    │   │   └── index.js         (barrel export)
+    │   ├── layout/
+    │   │   ├── AppShell.jsx     (sidebar + topbar + main content outlet)
+    │   │   ├── Sidebar.jsx      (nav links with icons, active state, user info at bottom, collapse on mobile)
+    │   │   ├── TopBar.jsx       (page title, notification bell with unread count, user dropdown)
+    │   │   ├── AuthLayout.jsx   (centered card layout for /login /register)
+    │   │   ├── ProtectedRoute.jsx (check isAuthenticated, redirect to /login)
+    │   │   └── AdminRoute.jsx   (check user.role === 'admin', else redirect /forbidden)
+    │   └── features/
+    │       ├── dashboard/       (BalanceSummary.jsx, RecentTransactions.jsx, FXTicker.jsx, QuickActions.jsx)
+    │       ├── accounts/        (AccountCard.jsx, AccountList.jsx, CreateAccountModal.jsx, AccountDetail.jsx)
+    │       ├── transactions/    (TransactionRow.jsx, TransactionFilters.jsx, TransactionDetail.jsx)
+    │       ├── payments/        (TransferForm.jsx, BillPayForm.jsx, PaymentConfirmModal.jsx, PaymentHistoryTable.jsx)
+    │       ├── loans/           (LoanCard.jsx, ApplyLoanForm.jsx, EMIScheduleTable.jsx, EMICalculator.jsx)
+    │       ├── cards/           (VirtualCard.jsx, CardActions.jsx, IssueCardModal.jsx, SpendingLimitsModal.jsx)
+    │       ├── notifications/   (NotificationList.jsx, NotificationItem.jsx)
+    │       └── kyc/             (KYCStatusBanner.jsx, DocumentUpload.jsx, KYCStatus.jsx)
+    ├── pages/
+    │   ├── LoginPage.jsx
+    │   ├── RegisterPage.jsx     (2-step form with progress indicator)
+    │   ├── DashboardPage.jsx
+    │   ├── AccountsPage.jsx
+    │   ├── TransactionsPage.jsx
+    │   ├── PaymentsPage.jsx     (tabbed: Transfer | Bill Pay | History)
+    │   ├── LoansPage.jsx        (with live EMI calculator)
+    │   ├── CardsPage.jsx        (with virtual card visual)
+    │   ├── ProfilePage.jsx      (tabbed: Info | Security | KYC | Notifications)
+    │   ├── AdminPage.jsx        (tabbed: Users | KYC Queue | Audit Logs | Fraud Alerts)
+    │   ├── NotFoundPage.jsx     (404 with back button)
+    │   └── ForbiddenPage.jsx    (403 with home button)
+    ├── hooks/
+    │   ├── useAuth.js, useAccounts.js, useTransactions.js
+    │   ├── useNotifications.js  (polls unread count every 30s)
+    │   ├── useDebounce.js, useLocalStorage.js, usePagination.js
+    ├── store/
+    │   ├── auth.store.js        (user, accessToken, refreshToken, login, logout, refreshTokens, updateUser)
+    │   └── ui.store.js          (sidebarOpen, toggleSidebar)
+    ├── utils/
+    │   ├── format.js            (formatCurrency, maskAccount, maskCard, formatDate, formatRelative, amountClass, formatPercent)
+    │   ├── cn.js                (export default function cn(...) { return twMerge(clsx(...args)) })
+    │   ├── constants.js         (TRANSACTION_TYPES, LOAN_STATUS, ACCOUNT_TYPES, KYC_STATUS, CARD_TYPES)
+    │   ├── queryKeys.js         (factory object — all React Query key arrays)
+    │   └── validators.js        (loginSchema, registerSchema, transferSchema, billPaySchema, loanSchema, cardSchema, profileSchema, passwordSchema)
+    ├── App.jsx
+    ├── main.jsx
+    └── index.css                (@tailwind base/components/utilities, custom scrollbar, global reset)
+
+════════════════════════════════
+PAGE-BY-PAGE API MAPPING
+════════════════════════════════
+LoginPage:         POST /auth/login → useMutation → store tokens → navigate /
+RegisterPage:      POST /auth/register → useMutation → POST /kyc/initiate → navigate /
+DashboardPage:     GET /accounts/summary, GET /transactions?limit=5, GET /fx/rates?base=USD (refetch every 30s)
+AccountsPage:      GET /accounts, POST /accounts (modal), GET /accounts/:id (slide-out detail)
+TransactionsPage:  GET /transactions?accountId=&page=&limit=20&from=&to=&type= (keepPreviousData)
+PaymentsPage:      POST /payments/transfer, POST /payments/bill-pay, GET /payments/history
+LoansPage:         GET /loans, POST /loans/apply, GET /loans/:id/schedule, POST /loans/:id/repay
+CardsPage:         GET /cards, POST /cards/issue, PATCH /cards/:id/freeze, PATCH /cards/:id/limit, GET /cards/:id/transactions
+ProfilePage:       GET /users/me, PUT /users/me, POST /users/me/avatar (FormData), POST /kyc/upload, POST /auth/change-password
+AdminPage:         GET /users (admin), GET /kyc/pending (admin), GET /audit/logs (admin), GET /fraud/alerts (admin), PATCH /kyc/:id/review
+
+════════════════════════════════
+SIDEBAR NAVIGATION
+════════════════════════════════
+Links (in order):
+  / (index)      Dashboard      LayoutDashboard icon
+  /accounts      Accounts       CreditCard icon
+  /transactions  Transactions   ArrowLeftRight icon
+  /payments      Payments       Send icon
+  /loans         Loans          FileText icon
+  /cards         Cards          CreditCard icon
+  /profile       Profile        User icon
+  /admin         Admin          Shield icon (ONLY if user.role === 'admin')
+
+Active state: left border brand-500, bg-brand-500/10, text brand-400
+Inactive:     text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated
+
+════════════════════════════════
+GENERATE IN THIS ORDER
+════════════════════════════════
+1. package.json (all deps above, scripts: dev, build, preview, lint, test)
+2. vite.config.js, tailwind.config.js, postcss.config.js
+3. index.html (fonts, meta, viewport)
+4. src/index.css
+5. src/utils/ (all 5 files)
+6. src/store/ (auth.store.js, ui.store.js)
+7. src/api/client.js
+8. src/api/ (all 11 service files)
+9. src/components/ui/ (all 12 components)
+10. src/components/layout/ (all 6 layout components)
+11. src/hooks/ (all 7 hooks)
+12. src/components/features/ (all feature components)
+13. src/pages/ (all 12 pages)
+14. src/App.jsx, src/main.jsx
+15. Dockerfile, nginx.conf, .env.example
+
+════════════════════════════════
+QUALITY GATES (verify before outputting each file)
+════════════════════════════════
+✓ No placeholder comments like "// TODO" or "// implement this"
+✓ Every component has PropTypes defined and JSDoc comment
+✓ Every API function has error handling (try/catch or handled by axios interceptor)
+✓ Every form uses react-hook-form + zod resolver — no useState for form state
+✓ Every page has loading skeleton state AND empty state AND error state
+✓ No hardcoded strings for API endpoints — all in api/ files
+✓ All monetary values go through formatCurrency() — no raw .toFixed() calls
+✓ All account/card numbers masked before display
+✓ No console.log statements
+✓ tailwind classes use design tokens (surface-card, ink-primary) not raw colors (#xxx)
+
+Output every file completely. Do not truncate. Do not say "rest of file is similar".
+Start with package.json.</div>
+  </div>
+
+  <h3>Per-Page Sub-Prompts</h3>
+  <p>After running the master prompt, use these focused sub-prompts to regenerate or refine individual pages with extra detail:</p>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <div class="card-title">Dashboard — Extra Detail</div>
+      <p style="font-size:12px">Append: "For DashboardPage.jsx specifically: implement the AreaChart with 30-day mock data generator (random walk from $10,000 baseline), FX ticker that animates rate changes with green/red flash, and a KYC banner component that only renders when user.kycStatus !== 'verified' and includes a dismiss (stored in sessionStorage)."</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Payments — Extra Detail</div>
+      <p style="font-size:12px">Append: "For PaymentsPage.jsx: the TransferForm must include a beneficiary recent-recipients row (last 5 payees stored in localStorage under 'neobank-recent-payees'), clicking a recipient pre-fills the form. Show a live FX conversion estimate below the amount field when toAccountCurrency !== fromAccountCurrency."</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Cards — Extra Detail</div>
+      <p style="font-size:12px">Append: "For CardsPage.jsx: the VirtualCard component must animate a 3D flip on hover (CSS perspective transform). Frozen cards show a blue ice crystal SVG overlay at 40% opacity. The card number font must be JetBrains Mono. Add a spending donut chart using Recharts PieChart showing categories (Shopping, Food, Transport, Other)."</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Admin — Extra Detail</div>
+      <p style="font-size:12px">Append: "For AdminPage.jsx: the KYC review panel must support inline document preview using a full-screen overlay (clicking doc thumbnail opens img/PDF in a portal). The audit log table must support column sorting (click header to toggle asc/desc, shown with ChevronUp/Down icon). Add a summary stat row at top: total users, pending KYC count, flagged transactions count."</p>
+    </div>
+  </div>
+
+  <div class="warn" style="margin-top:24px"><strong>Important for LLM context limits:</strong><p>The master prompt above is comprehensive but may exceed context limits for some models if all 50+ files are generated in one turn. Strategy: (1) Run the master prompt to get utils, store, api, and component/layout files. (2) Run a second prompt: "Now generate all 12 page files using the standards and structure defined above" with a brief recap of the design tokens. (3) Run a third prompt for Dockerfile, nginx.conf, and config files. All three turns share the same thread so context is maintained.</p></div>
+</section>
+
+</div><!-- /page -->
+
+<footer style="background:var(--surface);border-top:1px solid var(--border);padding:24px 40px;text-align:center;color:var(--text3);font-size:12px">
+  NeoBank Frontend Spec v1.0 · Aligned with NeoBank Backend Architecture v1.0 · DevOps Training Project 2026
+</footer>
+
+</body>
+</html>
