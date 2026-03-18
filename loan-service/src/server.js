@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { env } from './config/env.js';
 import logger, { createRequestLogger } from './config/logger.js';
+import db, { initializeDatabase } from './config/database.js';  // Updated import
 import loanRoutes from './routes/loan.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
@@ -57,34 +58,50 @@ app.use('/loans', loanRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Start server
-const server = app.listen(env.port, () => {
-  logger.info(`Loan service started on port ${env.port}`);
-  
-  // Start cron jobs in production
-  if (env.nodeEnv === 'production') {
-    startEMICron();
-  }
-});
+// Start server with database initialization
+const startServer = async () => {
+  try {
+    // Initialize database tables
+    logger.info('Checking database connection and initializing tables...');
+    await initializeDatabase();
+    
+    // Start server
+    const server = app.listen(env.port, () => {
+      logger.info(`Loan service started on port ${env.port}`);
+      
+      // Start cron jobs in production
+      if (env.nodeEnv === 'production') {
+        startEMICron();
+      }
+    });
 
-// Graceful shutdown
-const shutdown = async (signal) => {
-  logger.info(`${signal} received, shutting down gracefully`);
-  
-  server.close(() => {
-    logger.info('HTTP server closed');
-    process.exit(0);
-  });
-  
-  // Force close after 10 seconds
-  setTimeout(() => {
-    logger.error('Could not close connections in time, forcefully shutting down');
+    // Graceful shutdown
+    const shutdown = async (signal) => {
+      logger.info(`${signal} received, shutting down gracefully`);
+      
+      server.close(() => {
+        logger.info('HTTP server closed');
+        process.exit(0);
+      });
+      
+      // Force close after 10 seconds
+      setTimeout(() => {
+        logger.error('Could not close connections in time, forcefully shutting down');
+        process.exit(1);
+      }, 10000);
+    };
+
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
+
+  } catch (error) {
+    logger.error('Failed to start server', { 
+      error: error.message, 
+      stack: error.stack 
+    });
     process.exit(1);
-  }, 10000);
+  }
 };
-
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
 
 process.on('uncaughtException', (error) => {
   logger.error('Uncaught exception', { error: error.message, stack: error.stack });
@@ -94,5 +111,8 @@ process.on('uncaughtException', (error) => {
 process.on('unhandledRejection', (reason, promise) => {
   logger.error('Unhandled rejection', { reason, promise });
 });
+
+// Start the server
+startServer();
 
 export default app;
