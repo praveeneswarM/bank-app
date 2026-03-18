@@ -1,0 +1,30 @@
+payment-service:
+  build:
+    context: ./payment-service
+    target: production
+  container_name: payment-service
+  restart: unless-stopped
+  ports:
+    - "3005:3005"
+  environment:
+    - NODE_ENV=production
+    - PORT=3005
+    - DB_HOST=postgres
+    - DB_PORT=5432
+    - DB_NAME=payment_service
+    - DB_USER=postgres
+    - DB_PASSWORD=${DB_PASSWORD}
+    - RABBITMQ_URL=amqp://rabbitmq:5672
+    - TRANSACTION_SERVICE_URL=http://transaction-service:3003
+    - TRANSACTION_SERVICE_API_KEY=${TRANSACTION_SERVICE_API_KEY}
+  depends_on:
+    - postgres
+    - rabbitmq
+  networks:
+    - fintech-network
+  healthcheck:
+    test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3005/payments/health"]
+    interval: 30s
+    timeout: 3s
+    retries: 3
+    start_period: 5s
