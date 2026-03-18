@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  notification-service:
+    build:
+      context: ./notification-service
+      target: development
+    container_name: neobank-notification
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=development
+      - PORT=3007
+      - SERVICE_NAME=notification-service
+      - MONGODB_URI=mongodb://mongodb:27017/notification-service
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - SMTP_HOST=mailhog
+      - SMTP_PORT=1025
+    volumes:
+      - ./notification-service:/app
+      - /app/node_modules
+    depends_on:
+      - mongodb
+      - rabbitmq
+      - mailhog
+    networks:
+      - neobank-network
+
+  mongodb:
+    image: mongo:6
+    container_name: neobank-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - neobank-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: neobank-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - neobank-network
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: neobank-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - neobank-network
+
+networks:
+  neobank-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
