@@ -11,7 +11,6 @@ import {
   Eye,
   Download,
 } from 'lucide-react';
-import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import PropTypes from 'prop-types';
 
@@ -72,21 +71,23 @@ AdminTabNav.propTypes = {
 /**
  * Users table component
  */
-function UsersTable() {
+export function UsersTable() {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({
     kycStatus: '',
     isActive: '',
   });
 
-  const { data: users, isLoading } = useQuery({
+  const { data: users, isLoading, error } = useQuery({
     queryKey: queryKeys.admin.users(),
     queryFn: getUsers,
   });
 
-  const filteredUsers = users?.filter((user) => {
-    if (search && !user.fullName.toLowerCase().includes(search.toLowerCase()) &&
-        !user.email.toLowerCase().includes(search.toLowerCase())) {
+  const usersArray = Array.isArray(users) ? users : [];
+  
+  const filteredUsers = usersArray.filter((user) => {
+    if (search && !user.fullName?.toLowerCase().includes(search.toLowerCase()) &&
+        !user.email?.toLowerCase().includes(search.toLowerCase())) {
       return false;
     }
     if (filters.kycStatus && user.kycStatus !== filters.kycStatus) return false;
@@ -96,6 +97,22 @@ function UsersTable() {
 
   if (isLoading) {
     return <Skeleton className="h-96 w-full" />;
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-status-error">Error loading users: {error.message}</p>
+      </div>
+    );
+  }
+
+  if (usersArray.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-ink-secondary">No users found</p>
+      </div>
+    );
   }
 
   return (
@@ -158,7 +175,7 @@ function UsersTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-border">
-            {filteredUsers?.map((user) => (
+            {filteredUsers.map((user) => (
               <tr key={user.id} className="hover:bg-surface-elevated/50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
@@ -179,7 +196,7 @@ function UsersTable() {
                         : 'error'
                     }
                   >
-                    {KYC_STATUS[user.kycStatus]}
+                    {KYC_STATUS[user.kycStatus] || user.kycStatus}
                   </Badge>
                 </td>
                 <td className="px-6 py-4 text-ink-primary">
@@ -220,7 +237,7 @@ function UsersTable() {
 /**
  * KYC review queue component
  */
-function KYCReviewQueue() {
+export function KYCReviewQueue() {
   const queryClient = useQueryClient();
 
   const { data: pendingKYC, isLoading } = useQuery({
@@ -232,13 +249,17 @@ function KYCReviewQueue() {
   const [rejectReason, setRejectReason] = useState('');
 
   const reviewMutation = useMutation({
-    mutationFn: ({ id, status, reason }) =>
-      reviewKYC(id, { status, reason }),
-    onSuccess: () => {
+    mutationFn: ({ id, status, reason }) => {
+      return reviewKYC(id, { status, reason });
+    },
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.kycPending });
-      toast.success('KYC review completed');
+      toast.success(data.message || 'KYC review completed');
       setSelectedKYC(null);
       setRejectReason('');
+    },
+    onError: (error) => {
+      toast.error(error.message || 'Failed to review KYC application');
     },
   });
 
@@ -246,9 +267,17 @@ function KYCReviewQueue() {
     return <Skeleton className="h-96 w-full" />;
   }
 
+  if (!pendingKYC || pendingKYC.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-ink-secondary">No pending KYC applications</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {pendingKYC?.map((item) => (
+      {pendingKYC.map((item) => (
         <Card key={item.id} className="p-5">
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-4">
@@ -316,12 +345,12 @@ function KYCReviewQueue() {
           <p className="text-ink-secondary">
             Please provide a reason for rejecting {selectedKYC?.user?.fullName}'s KYC application:
           </p>
-          <Input
-            as="textarea"
+          <textarea
             rows={3}
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
             placeholder="Reason for rejection..."
+            className="w-full bg-surface-input border border-surface-border rounded-md px-4 py-2 text-ink-primary placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
           />
           <div className="flex gap-3 pt-4">
             <Button
@@ -355,7 +384,7 @@ function KYCReviewQueue() {
 /**
  * Audit logs component
  */
-function AuditLogs() {
+export function AuditLogs() {
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
   const [search, setSearch] = useState('');
 
@@ -370,6 +399,16 @@ function AuditLogs() {
 
   if (isLoading) {
     return <Skeleton className="h-96 w-full" />;
+  }
+
+  const logsArray = Array.isArray(logs) ? logs : [];
+
+  if (logsArray.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-ink-secondary">No audit logs found</p>
+      </div>
+    );
   }
 
   return (
@@ -423,7 +462,7 @@ function AuditLogs() {
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-border">
-            {logs?.map((log) => (
+            {logsArray.map((log) => (
               <tr key={log.id} className="hover:bg-surface-elevated/50">
                 <td className="px-6 py-4 text-ink-secondary font-mono text-sm">
                   {formatDate(log.timestamp)}
@@ -448,7 +487,7 @@ function AuditLogs() {
 /**
  * Fraud alerts component
  */
-function FraudAlerts() {
+export function FraudAlerts() {
   const { data: alerts, isLoading } = useQuery({
     queryKey: queryKeys.admin.fraudAlerts(),
     queryFn: getFraudAlerts,
@@ -458,9 +497,19 @@ function FraudAlerts() {
     return <Skeleton className="h-96 w-full" />;
   }
 
+  const alertsArray = Array.isArray(alerts) ? alerts : [];
+
+  if (alertsArray.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-ink-secondary">No fraud alerts</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {alerts?.map((alert) => (
+      {alertsArray.map((alert) => (
         <Card key={alert.id} className="p-5 border-l-4 border-l-status-error">
           <div className="flex items-start justify-between">
             <div>

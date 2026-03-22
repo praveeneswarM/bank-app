@@ -7,7 +7,7 @@ import Spinner from './Spinner';
  * Button component with variants and sizes
  * @param {Object} props
  * @param {React.ReactNode} props.children - Button content
- * @param {string} props.variant - Button variant (primary|secondary|ghost|danger)
+ * @param {string} props.variant - Button variant (primary|secondary|ghost|danger|success|warning)
  * @param {string} props.size - Button size (sm|md|lg)
  * @param {boolean} props.loading - Show loading spinner
  * @param {boolean} props.disabled - Disable button
@@ -36,7 +36,9 @@ const Button = ({
     primary: 'bg-brand-500 text-white hover:bg-brand-600 focus:ring-brand-500',
     secondary: 'bg-surface-elevated text-ink-primary border border-surface-border hover:bg-surface-border focus:ring-brand-500',
     ghost: 'bg-transparent text-ink-primary hover:bg-surface-elevated focus:ring-brand-500',
-    danger: 'bg-status-error/10 text-status-error border border-status-error/20 hover:bg-status-error/20 focus:ring-status-error',
+    danger: 'bg-status-error text-white hover:bg-status-error/80 focus:ring-status-error',
+    success: 'bg-status-success text-white hover:bg-status-success/80 focus:ring-status-success',
+    warning: 'bg-status-warning text-white hover:bg-status-warning/80 focus:ring-status-warning',
   };
 
   const sizeClasses = {
@@ -50,7 +52,7 @@ const Button = ({
       type={type}
       className={cn(
         baseClasses,
-        variantClasses[variant],
+        variantClasses[variant] || variantClasses.primary,
         sizeClasses[size],
         loading && 'opacity-70 cursor-wait',
         className
@@ -77,7 +79,7 @@ const Button = ({
 
 Button.propTypes = {
   children: PropTypes.node,
-  variant: PropTypes.oneOf(['primary', 'secondary', 'ghost', 'danger']),
+  variant: PropTypes.oneOf(['primary', 'secondary', 'ghost', 'danger', 'success', 'warning']),
   size: PropTypes.oneOf(['sm', 'md', 'lg']),
   loading: PropTypes.bool,
   disabled: PropTypes.bool,

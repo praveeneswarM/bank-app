@@ -13,14 +13,24 @@ import { USER_ROLES } from '@/utils/constants';
 const AdminRoute = ({ children }) => {
   const { user, accessToken } = useAuthStore();
 
+  console.log('AdminRoute check:', { 
+    hasAccessToken: !!accessToken, 
+    userRole: user?.role,
+    requiredRole: USER_ROLES.ADMIN,
+    isAdmin: user?.role === USER_ROLES.ADMIN
+  });
+
   if (!accessToken) {
+    console.log('No access token, redirecting to login');
     return <Navigate to="/login" replace />;
   }
 
   if (user?.role !== USER_ROLES.ADMIN) {
+    console.log('User is not admin, redirecting to forbidden');
     return <Navigate to="/forbidden" replace />;
   }
 
+  console.log('Admin access granted');
   return children || <Outlet />;
 };
 

@@ -3,14 +3,22 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import useUIStore from '@/store/ui.store';
+import useAuthStore from '@/store/auth.store';
+import { USER_ROLES } from '@/utils/constants';
 import cn from '@/utils/cn';
 
 /**
- * Main application layout with sidebar and topbar
+ * Main application layout with sidebar and topbar - Only for regular users
  * @returns {JSX.Element}
  */
 const AppShell = () => {
   const { sidebarOpen } = useUIStore();
+  const { user } = useAuthStore();
+
+  // If user is admin, don't render this layout (should be handled by routing, but as a safety measure)
+  if (user?.role === USER_ROLES.ADMIN) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-surface">

@@ -7,24 +7,32 @@ import {
   Send,
   FileText,
   User,
-  Shield,
   ChevronLeft,
   ChevronRight,
   LogOut,
 } from 'lucide-react';
-import cn from '@/utils/cn';              // Default import
-import useUIStore from '@/store/ui.store'; // Default import
-import useAuthStore from '@/store/auth.store'; // Now default import
-import Avatar from '@/components/ui/Avatar'; // Default import
-import { USER_ROLES } from '@/utils/constants'; // constants likely uses named exports - keep as is
+import cn from '@/utils/cn';
+import useUIStore from '@/store/ui.store';
+import useAuthStore from '@/store/auth.store';
+import Avatar from '@/components/ui/Avatar';
+import { USER_ROLES } from '@/utils/constants';
 
 /**
- * Sidebar navigation component
+ * Sidebar navigation component - only for regular users
  * @returns {JSX.Element}
  */
 const Sidebar = () => {
   const { sidebarOpen, toggleSidebar } = useUIStore();
   const { user, logout } = useAuthStore();
+
+  // Debug log to verify admin users don't see this sidebar
+  console.log('Sidebar render - User role:', user?.role, 'Is Admin:', user?.role === USER_ROLES.ADMIN);
+
+  // If user is admin, don't show this sidebar at all
+  if (user?.role === USER_ROLES.ADMIN) {
+    console.log('Admin user detected, returning null from Sidebar');
+    return null;
+  }
 
   const navigation = [
     { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -34,7 +42,6 @@ const Sidebar = () => {
     { name: 'Loans', href: '/loans', icon: FileText },
     { name: 'Cards', href: '/cards', icon: CreditCard },
     { name: 'Profile', href: '/profile', icon: User },
-    ...(user?.role === USER_ROLES.ADMIN ? [{ name: 'Admin', href: '/admin', icon: Shield }] : []),
   ];
 
   return (

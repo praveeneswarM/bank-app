@@ -10,8 +10,7 @@ import apiClient from './client';
  * @returns {Promise<Object>}
  */
 export const initiateKYC = async () => {
-  const response = await apiClient.post('/kyc/initiate');
-  return response.data;
+  return apiClient.post('/kyc/initiate');
 };
 
 /**
@@ -20,12 +19,11 @@ export const initiateKYC = async () => {
  * @returns {Promise<Object>}
  */
 export const uploadDocument = async (formData) => {
-  const response = await apiClient.post('/kyc/documents', formData, {
+  return apiClient.post('/kyc/upload', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
-  return response.data;
 };
 
 /**
@@ -33,6 +31,23 @@ export const uploadDocument = async (formData) => {
  * @returns {Promise<Object>}
  */
 export const getKycStatus = async () => {
-  const response = await apiClient.get('/kyc/status');
-  return response.data;
+  return apiClient.get('/kyc/status');
+};
+
+/**
+ * Review KYC application (admin only)
+ * @param {string} id - KYC application ID
+ * @param {Object} data - Review data
+ * @param {string} data.status - 'approved' or 'rejected'
+ * @param {string} data.reason - Rejection reason (if rejected)
+ * @returns {Promise<Object>}
+ */
+export const reviewKYC = async (id, data) => {
+  try {
+    const response = await apiClient.patch(`/kyc/${id}/review`, data);
+    return response;
+  } catch (error) {
+    console.error('KYC review error:', error);
+    throw error;
+  }
 };

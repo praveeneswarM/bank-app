@@ -8,6 +8,7 @@ import AppShell from '@/components/layout/AppShell';
 import AuthLayout from '@/components/layout/AuthLayout';
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import AdminRoute from '@/components/layout/AdminRoute';
+import AdminLayout from '@/components/layout/AdminLayout';
 
 // Lazy load pages
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
@@ -22,6 +23,10 @@ const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const AdminPage = lazy(() => import('@/pages/AdminPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const ForbiddenPage = lazy(() => import('@/pages/ForbiddenPage'));
+
+// Import admin sub-components from AdminPage
+// We need to import these dynamically since they're not default exports
+let UsersTable, KYCReviewQueue, AuditLogs, FraudAlerts;
 
 // Loading component
 const PageLoader = () => (
@@ -41,6 +46,59 @@ const queryClient = new QueryClient({
   },
 });
 
+// Create wrapper components for admin sub-pages to handle lazy loading
+const AdminUsersPage = () => {
+  const [Component, setComponent] = React.useState(null);
+
+  React.useEffect(() => {
+    import('@/pages/AdminPage').then((module) => {
+      setComponent(() => module.UsersTable);
+    });
+  }, []);
+
+  if (!Component) return <PageLoader />;
+  return <Component />;
+};
+
+const AdminKYCPage = () => {
+  const [Component, setComponent] = React.useState(null);
+
+  React.useEffect(() => {
+    import('@/pages/AdminPage').then((module) => {
+      setComponent(() => module.KYCReviewQueue);
+    });
+  }, []);
+
+  if (!Component) return <PageLoader />;
+  return <Component />;
+};
+
+const AdminAuditPage = () => {
+  const [Component, setComponent] = React.useState(null);
+
+  React.useEffect(() => {
+    import('@/pages/AdminPage').then((module) => {
+      setComponent(() => module.AuditLogs);
+    });
+  }, []);
+
+  if (!Component) return <PageLoader />;
+  return <Component />;
+};
+
+const AdminFraudPage = () => {
+  const [Component, setComponent] = React.useState(null);
+
+  React.useEffect(() => {
+    import('@/pages/AdminPage').then((module) => {
+      setComponent(() => module.FraudAlerts);
+    });
+  }, []);
+
+  if (!Component) return <PageLoader />;
+  return <Component />;
+};
+
 // Create router with future flags to eliminate warnings
 const router = createBrowserRouter(
   [
@@ -52,6 +110,7 @@ const router = createBrowserRouter(
         {
           element: <AppShell />,
           children: [
+            // Regular user routes
             {
               index: true,
               element: (
@@ -108,20 +167,46 @@ const router = createBrowserRouter(
                 </Suspense>
               ),
             },
-            {
-              path: 'admin',
-              element: (
-                <AdminRoute>
-                  <Suspense fallback={<PageLoader />}>
-                    <AdminPage />
-                  </Suspense>
-                </AdminRoute>
-              ),
-            },
           ],
         },
       ],
     },
+    // Admin routes - separate layout
+    {
+      path: '/admin',
+      element: (
+        <AdminRoute>
+          <AdminLayout />
+        </AdminRoute>
+      ),
+      children: [
+        {
+          index: true,
+          element: (
+            <Suspense fallback={<PageLoader />}>
+              <AdminPage />
+            </Suspense>
+          ),
+        },
+        {
+          path: 'users',
+          element: <AdminUsersPage />,
+        },
+        {
+          path: 'kyc',
+          element: <AdminKYCPage />,
+        },
+        {
+          path: 'audit',
+          element: <AdminAuditPage />,
+        },
+        {
+          path: 'fraud',
+          element: <AdminFraudPage />,
+        },
+      ],
+    },
+    // Rest of your routes (login, register, etc.)
     {
       path: '/login',
       element: (

@@ -11,6 +11,7 @@ import { login } from '@/api/auth.api';
 import useAuthStore from '@/store/auth.store'; 
 import { Button, Input } from '@/components/ui';
 import { loginSchema } from '@/utils/validators';
+import { USER_ROLES } from '@/utils/constants';
 
 /**
  * Login page component - handles user authentication
@@ -19,7 +20,7 @@ import { loginSchema } from '@/utils/validators';
 export default function LoginPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const loginStore = useAuthStore.getState().login;
+  const loginStore = useAuthStore((state) => state.login);
 
   const {
     register,
@@ -35,19 +36,19 @@ export default function LoginPage() {
 
   const mutation = useMutation({
     mutationFn: login,
-   onSuccess: (data) => {
-
-  loginStore(
-  data.data.user,
-  data.data.accessToken,
-  data.data.refreshToken
-);
-
-  console.log("AFTER LOGIN TOKEN:", useAuthStore.getState().accessToken); // 🔥 check
-    console.log("FULL RESPONSE:", data); // 🔥 ADD THIS
-
-  navigate('/');
-},
+    onSuccess: (data) => {
+      loginStore(data.user, data.accessToken, data.refreshToken);
+      toast.success(`Welcome ${data.user.firstName}!`);
+      
+      // Redirect based on user role
+      if (data.user.role === USER_ROLES.ADMIN) {
+        console.log('Admin login, redirecting to /admin');
+        navigate('/admin');
+      } else {
+        console.log('User login, redirecting to /');
+        navigate('/');
+      }
+    },
     onError: (error) => {
       toast.error(error.response?.data?.message || 'Login failed');
     },
@@ -136,9 +137,12 @@ export default function LoginPage() {
         </div>
 
         {/* Demo Credentials */}
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center space-y-1">
           <p className="text-xs text-ink-tertiary">
             Demo: demo@neobank.com / password123
+          </p>
+          <p className="text-xs text-ink-tertiary">
+            Admin: admin@neobank.com / admin123
           </p>
         </div>
       </div>

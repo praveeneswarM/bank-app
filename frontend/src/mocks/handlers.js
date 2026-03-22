@@ -2,7 +2,30 @@ import { http, HttpResponse } from 'msw';
 
 export const handlers = [
   // Auth endpoints
-  http.post('http://localhost:3000/api/auth/login', () => {
+  http.post('http://localhost:3000/api/auth/login', async ({ request }) => {
+  const body = await request.json();
+  
+  // Check for admin login
+  if (body.email === 'admin@neobank.com' && body.password === 'admin123') {
+    return HttpResponse.json({
+      user: {
+        id: '3',
+        fullName: 'Admin User',
+        firstName: 'Admin',
+        lastName: 'User',
+        email: 'admin@neobank.com',
+        role: 'admin',
+        kycStatus: 'verified',
+        avatar: null,
+        createdAt: new Date().toISOString(),
+      },
+      accessToken: 'mock-admin-access-token-12345',
+      refreshToken: 'mock-admin-refresh-token-12345',
+    });
+  }
+  
+  // Check for demo user
+  if (body.email === 'demo@neobank.com' && body.password === 'password123') {
     return HttpResponse.json({
       user: {
         id: '1',
@@ -18,7 +41,25 @@ export const handlers = [
       accessToken: 'mock-access-token-12345',
       refreshToken: 'mock-refresh-token-12345',
     });
-  }),
+  }
+  
+  // Default response for any other credentials (for testing)
+  return HttpResponse.json({
+    user: {
+      id: '1',
+      fullName: 'Test User',
+      firstName: 'Test',
+      lastName: 'User',
+      email: body.email,
+      role: 'user',
+      kycStatus: 'pending',
+      avatar: null,
+      createdAt: new Date().toISOString(),
+    },
+    accessToken: 'mock-access-token-' + Math.random().toString(36).substring(7),
+    refreshToken: 'mock-refresh-token-' + Math.random().toString(36).substring(7),
+  });
+}),
 
   http.post('http://localhost:3000/api/auth/register', () => {
     return HttpResponse.json({
@@ -491,6 +532,24 @@ export const handlers = [
     });
   }),
 
+  http.patch('http://localhost:3000/api/kyc/:id/review', async ({ params, request }) => {
+  const { id } = params;
+  const body = await request.json();
+  
+  console.log('KYC Review:', { id, ...body });
+  
+  return HttpResponse.json({
+    id,
+    status: body.status,
+    reason: body.reason || null,
+    reviewedBy: 'admin@neobank.com',
+    reviewedAt: new Date().toISOString(),
+    message: body.status === 'approved' 
+      ? 'KYC application approved successfully' 
+      : 'KYC application rejected',
+  });
+}),
+
   http.post('http://localhost:3000/api/kyc/upload', async ({ request }) => {
     const formData = await request.formData();
     const type = formData.get('type');
@@ -657,110 +716,101 @@ export const handlers = [
   }),
 
   // Admin endpoints
-  http.get('http://localhost:3000/api/admin/users', () => {
-    return HttpResponse.json([
-      {
-        id: '1',
-        fullName: 'Demo User',
-        email: 'demo@neobank.com',
-        role: 'user',
-        kycStatus: 'verified',
-        isActive: true,
-        accountCount: 3,
-        createdAt: new Date().toISOString(),
-        avatar: null,
-      },
-      {
+ // Admin endpoints - FIXED to return arrays directly
+http.get('http://localhost:3000/api/admin/users', () => {
+  return HttpResponse.json([
+    {
+      id: '1',
+      fullName: 'Demo User',
+      email: 'demo@neobank.com',
+      role: 'user',
+      kycStatus: 'verified',
+      isActive: true,
+      accountCount: 3,
+      createdAt: new Date().toISOString(),
+      avatar: null,
+    },
+    {
+      id: '2',
+      fullName: 'John Smith',
+      email: 'john@example.com',
+      role: 'user',
+      kycStatus: 'pending',
+      isActive: true,
+      accountCount: 1,
+      createdAt: new Date(Date.now() - 604800000).toISOString(),
+      avatar: null,
+    },
+    {
+      id: '3',
+      fullName: 'Jane Doe',
+      email: 'jane@example.com',
+      role: 'admin',
+      kycStatus: 'verified',
+      isActive: true,
+      accountCount: 2,
+      createdAt: new Date(Date.now() - 1209600000).toISOString(),
+      avatar: null,
+    },
+  ]);
+}),
+
+http.get('http://localhost:3000/api/admin/kyc/pending', () => {
+  return HttpResponse.json([
+    {
+      id: 'kyc1',
+      user: {
         id: '2',
         fullName: 'John Smith',
         email: 'john@example.com',
-        role: 'user',
-        kycStatus: 'pending',
-        isActive: true,
-        accountCount: 1,
-        createdAt: new Date(Date.now() - 604800000).toISOString(),
-        avatar: null,
       },
-      {
-        id: '3',
-        fullName: 'Jane Doe',
-        email: 'jane@example.com',
-        role: 'admin',
-        kycStatus: 'verified',
-        isActive: true,
-        accountCount: 2,
-        createdAt: new Date(Date.now() - 1209600000).toISOString(),
-        avatar: null,
+      documents: {
+        idFront: 'https://images.unsplash.com/photo-1579783483458-83d02161294e?w=400',
+        idBack: 'https://images.unsplash.com/photo-1579783483458-83d02161294e?w=400',
       },
-    ]);
-  }),
+      submittedAt: new Date(Date.now() - 172800000).toISOString(),
+    },
+  ]);
+}),
 
-  http.get('http://localhost:3000/api/admin/kyc/pending', () => {
-    return HttpResponse.json([
-      {
-        id: 'kyc1',
-        user: {
-          id: '2',
-          fullName: 'John Smith',
-          email: 'john@example.com',
-        },
-        documents: {
-          idFront: 'https://images.unsplash.com/photo-1579783483458-83d02161294e?w=400',
-          idBack: 'https://images.unsplash.com/photo-1579783483458-83d02161294e?w=400',
-        },
-        submittedAt: new Date(Date.now() - 172800000).toISOString(),
-      },
-    ]);
-  }),
-
-  http.get('http://localhost:3000/api/admin/audit/logs', () => {
-    const events = ['login', 'logout', 'transfer', 'profile_update', 'kyc_submit'];
-    const actors = ['system', 'john@example.com', 'jane@example.com'];
-    const targets = ['user:1', 'account:acc1', 'transaction:txn1'];
-    
-    const logs = [];
-    for (let i = 1; i <= 20; i++) {
-      logs.push({
-        id: `log${i}`,
-        eventType: events[Math.floor(Math.random() * events.length)],
-        actor: actors[Math.floor(Math.random() * actors.length)],
-        target: targets[Math.floor(Math.random() * targets.length)],
-        ipAddress: `192.168.1.${Math.floor(Math.random() * 255)}`,
-        timestamp: new Date(Date.now() - i * 3600000).toISOString(),
-      });
-    }
-    return HttpResponse.json(logs);
-  }),
-
-  http.get('http://localhost:3000/api/admin/fraud/alerts', () => {
-    return HttpResponse.json([
-      {
-        id: 'fraud1',
-        title: 'Unusual Transaction Pattern',
-        description: 'Multiple high-value transactions detected from new location',
-        riskScore: 85,
-        amount: 3500.00,
-        timestamp: new Date().toISOString(),
-        status: 'new',
-      },
-      {
-        id: 'fraud2',
-        title: 'Suspicious Login Attempt',
-        description: 'Login attempt from unrecognized device',
-        riskScore: 65,
-        timestamp: new Date(Date.now() - 3600000).toISOString(),
-        status: 'reviewing',
-      },
-    ]);
-  }),
-
-  http.patch('http://localhost:3000/api/kyc/:id/review', async ({ params, request }) => {
-    const { id } = params;
-    const body = await request.json();
-    return HttpResponse.json({
-      id,
-      ...body,
-      reviewedAt: new Date().toISOString(),
+http.get('http://localhost:3000/api/admin/audit/logs', () => {
+  const events = ['login', 'logout', 'transfer', 'profile_update', 'kyc_submit'];
+  const actors = ['system', 'john@example.com', 'jane@example.com'];
+  const targets = ['user:1', 'account:acc1', 'transaction:txn1'];
+  
+  const logs = [];
+  for (let i = 1; i <= 20; i++) {
+    logs.push({
+      id: `log${i}`,
+      eventType: events[Math.floor(Math.random() * events.length)],
+      actor: actors[Math.floor(Math.random() * actors.length)],
+      target: targets[Math.floor(Math.random() * targets.length)],
+      ipAddress: `192.168.1.${Math.floor(Math.random() * 255)}`,
+      timestamp: new Date(Date.now() - i * 3600000).toISOString(),
     });
-  }),
+  }
+  return HttpResponse.json(logs);
+}),
+
+http.get('http://localhost:3000/api/admin/fraud/alerts', () => {
+  return HttpResponse.json([
+    {
+      id: 'fraud1',
+      title: 'Unusual Transaction Pattern',
+      description: 'Multiple high-value transactions detected from new location',
+      riskScore: 85,
+      amount: 3500.00,
+      timestamp: new Date().toISOString(),
+      status: 'new',
+    },
+    {
+      id: 'fraud2',
+      title: 'Suspicious Login Attempt',
+      description: 'Login attempt from unrecognized device',
+      riskScore: 65,
+      timestamp: new Date(Date.now() - 3600000).toISOString(),
+      status: 'reviewing',
+    },
+  ]);
+}),
 ];
