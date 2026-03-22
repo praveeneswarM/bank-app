@@ -136,7 +136,13 @@ export default function RegisterPage() {
   };
 
   const onStep2Submit = (data) => {
-    const finalData = { ...formData, ...data };
+    const finalData = {
+  name: formData.fullName, // ✅ FIX
+  email: formData.email,
+  phone: formData.phone,
+  password: data.password,
+};
+  console.log("Sending data:", finalData);
     registerMutation.mutate(finalData);
   };
 

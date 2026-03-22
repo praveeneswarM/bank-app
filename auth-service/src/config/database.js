@@ -4,8 +4,8 @@ import logger from './logger.js';
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      user: process.env.MONGODB_USER,
-      pass: process.env.MONGODB_PASSWORD,
+      // user: process.env.MONGODB_USER,
+      // pass: process.env.MONGODB_PASSWORD,
       autoIndex: process.env.NODE_ENV !== 'production',
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,

@@ -10,7 +10,7 @@ import authRoutes from './routes/auth.routes.js';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
 import generateRequestId from './utils/generateRequestId.js';
 
-dotenv.config();
+dotenv.config({ path: './.env' });
 
 const app = express();
 const PORT = process.env.PORT || 3001;

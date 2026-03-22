@@ -7,7 +7,7 @@ const connectRedis = async () => {
   try {
     redisClient = createClient({
       url: `redis://${process.env.REDIS_HOST}:${process.env.REDIS_PORT}`,
-      password: process.env.REDIS_PASSWORD,
+      // password: process.env.REDIS_PASSWORD,
       socket: {
         reconnectStrategy: (retries) => Math.min(retries * 50, 1000),
       },

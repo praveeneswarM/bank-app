@@ -30,3 +30,43 @@
 {"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/health","requestId":"b7fc2604-28f7-42bf-93c7-fbb232781ae5","service":"audit-service","timestamp":"2026-03-17T18:40:30.381Z"}
 {"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-17T18:40:37.638Z"}
 {"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-17T18:40:37.646Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-21T07:07:15.625Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-21T07:07:17.749Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-21T07:07:17.750Z"}
+{"code":"3D000","error":"database \"audit_service\" does not exist","level":"error","message":"Error acquiring client","service":"audit-service","timestamp":"2026-03-21T07:07:17.826Z"}
+{"error":"database \"audit_service\" does not exist","level":"error","message":"Failed to start server","service":"audit-service","stack":"error: database \"audit_service\" does not exist\n    at C:\\Users\\Praveen\\Desktop\\Banking-App\\audit-service\\node_modules\\pg-pool\\index.js:45:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async startServer (file:///C:/Users/Praveen/Desktop/Banking-App/audit-service/src/server.js:34:20)","timestamp":"2026-03-21T07:07:17.835Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-21T07:09:58.101Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-21T07:09:58.282Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-21T07:09:58.283Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-21T07:09:58.365Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-21T07:09:58.366Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-21T07:09:58.367Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-21T07:09:58.368Z"}
+{"level":"info","message":"Database connected successfully","service":"audit-service","time":"2026-03-21T07:09:58.369Z","timestamp":"2026-03-21T07:09:58.401Z"}
+{"level":"info","message":"Connecting to RabbitMQ...","service":"audit-service","timestamp":"2026-03-21T07:09:58.402Z"}
+{"level":"info","message":"Connected to RabbitMQ","service":"audit-service","timestamp":"2026-03-21T07:09:58.436Z"}
+{"level":"info","message":"Starting RabbitMQ consumer...","service":"audit-service","timestamp":"2026-03-21T07:09:58.437Z"}
+{"level":"info","message":"RabbitMQ consumer started","service":"audit-service","timestamp":"2026-03-21T07:09:58.439Z"}
+{"level":"info","message":"Audit service running on port 3009","service":"audit-service","timestamp":"2026-03-21T07:09:58.445Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/","requestId":"d5587d68-47ff-4df2-a322-e2da933127c1","service":"audit-service","timestamp":"2026-03-21T07:10:11.576Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/favicon.ico","requestId":"5beb0b9c-3bf4-458b-82f9-e55c3afe315f","service":"audit-service","timestamp":"2026-03-21T07:10:12.059Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/health","requestId":"a639e8e5-9ab9-4cae-be63-38a6e7fd17d1","service":"audit-service","timestamp":"2026-03-21T07:10:16.261Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-21T07:10:28.384Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-21T07:10:28.413Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/health","requestId":"57dced6f-ca77-4ac6-aabf-e27e1ab1bc63","service":"audit-service","timestamp":"2026-03-21T07:10:37.755Z"}
+{"ip":"::1","level":"info","message":"Incoming request","method":"GET","path":"/api/audit","requestId":"02a0503a-03ff-4cc0-81a3-fd52dd77762c","service":"audit-service","timestamp":"2026-03-21T08:06:27.809Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-22T05:45:08.429Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-22T05:45:11.096Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-22T05:45:11.097Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-22T05:45:11.201Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-22T05:45:11.202Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-22T05:45:11.203Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-22T05:45:11.203Z"}
+{"level":"info","message":"Database connected successfully","service":"audit-service","time":"2026-03-22T05:45:11.206Z","timestamp":"2026-03-22T05:45:11.213Z"}
+{"level":"info","message":"Connecting to RabbitMQ...","service":"audit-service","timestamp":"2026-03-22T05:45:11.214Z"}
+{"level":"info","message":"Connected to RabbitMQ","service":"audit-service","timestamp":"2026-03-22T05:45:11.229Z"}
+{"level":"info","message":"Starting RabbitMQ consumer...","service":"audit-service","timestamp":"2026-03-22T05:45:11.229Z"}
+{"level":"info","message":"RabbitMQ consumer started","service":"audit-service","timestamp":"2026-03-22T05:45:11.231Z"}
+{"level":"info","message":"Audit service running on port 3009","service":"audit-service","timestamp":"2026-03-22T05:45:11.234Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-22T05:45:41.217Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-22T05:45:41.218Z"}

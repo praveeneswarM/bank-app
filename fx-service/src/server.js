@@ -15,7 +15,7 @@ import healthRoutes from './routes/health.js';
 import fxRoutes from './routes/fx.js';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3011;
 
 // Security middleware
 app.use(helmet());

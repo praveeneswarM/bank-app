@@ -18,28 +18,72 @@ export const createServiceProxy = (serviceName) => {
     xfwd: true, // Add x-forwarded headers
     
     pathRewrite: (path, req) => {
-      // Remove the service prefix when forwarding
-      const routeConfig = getRouteConfig(path);
-      if (routeConfig) {
-        // Find which prefix matched and remove it
-        for (const prefix of Object.keys(routeConfig)) {
-          if (path.startsWith(prefix)) {
-            return path.replace(prefix, '') || '/';
-          }
-        }
-      }
-      return path;
-    },
+  // 🔥 Explicit mapping for all services
+  if (path.startsWith('/api/auth')) {
+    return path.replace('/api/auth', '/auth');
+  }
+
+  if (path.startsWith('/api/users')) {
+    return path.replace('/api/users', '/users');
+  }
+
+  if (path.startsWith('/api/accounts')) {
+    return path.replace('/api/accounts', '/accounts');
+  }
+
+  if (path.startsWith('/api/transactions')) {
+    return path.replace('/api/transactions', '/transactions');
+  }
+
+  if (path.startsWith('/api/payments')) {
+    return path.replace('/api/payments', '/payments');
+  }
+
+  if (path.startsWith('/api/loans')) {
+    return path.replace('/api/loans', '/loans');
+  }
+
+  if (path.startsWith('/api/notifications')) {
+    return path.replace('/api/notifications', '/notifications');
+  }
+
+  if (path.startsWith('/api/cards')) {
+    return path.replace('/api/cards', '/cards');
+  }
+
+  if (path.startsWith('/api/audit')) {
+    return path.replace('/api/audit', '/audit');
+  }
+
+  if (path.startsWith('/api/kyc')) {
+    return path.replace('/api/kyc', '/kyc');
+  }
+
+  if (path.startsWith('/api/fx')) {
+    return path.replace('/api/fx', '/fx');
+  }
+
+  return path;
+},
     
     onProxyReq: (proxyReq, req, res) => {
-      // Log outgoing proxy request
-      logger.debug('Proxying request', {
-        method: req.method,
-        originalUrl: req.originalUrl,
-        targetUrl: proxyReq.path,
-        service: serviceName
-      });
-    },
+  logger.debug('Proxying request', {
+    method: req.method,
+    originalUrl: req.originalUrl,
+    targetUrl: proxyReq.path,
+    service: serviceName
+  });
+
+  // 🔥 FIX: Forward request body
+  if (req.body && Object.keys(req.body).length) {
+    const bodyData = JSON.stringify(req.body);
+
+    proxyReq.setHeader('Content-Type', 'application/json');
+    proxyReq.setHeader('Content-Length', Buffer.byteLength(bodyData));
+
+    proxyReq.write(bodyData); // ✅ THIS LINE FIXES EVERYTHING
+  }
+},
     
     onProxyRes: async (proxyRes, req, res) => {
       // Log response and store in MongoDB

@@ -1,13 +1,12 @@
 import 'express-async-errors';
 import express from 'express';
-import dotenv from 'dotenv';
 import connectDB from './config/database.js';
 import logger from './config/logger.js';
 import routes from './routes/notification.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
 import eventConsumer from './consumers/event.consumer.js';
-
+import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();

@@ -19,15 +19,16 @@ const queryClient = new QueryClient({
 
 // Initialize MSW in development
 async function enableMocking() {
-  if (process.env.NODE_ENV !== 'development') {
+  // if (process.env.NODE_ENV !== 'development') {
+  if (false) {
     return;
   }
 
-  const { worker } = await import('./mocks/browser');
-  return worker.start({
-    onUnhandledRequest: 'bypass', // Don't warn about unhandled requests
-    quiet: true, // Reduce console noise
-  });
+  // const { worker } = await import('./mocks/browser');
+  // return worker.start({
+  //   onUnhandledRequest: 'bypass', // Don't warn about unhandled requests
+  //   quiet: true, // Reduce console noise
+  // });
 }
 
 // Render app with mocking enabled

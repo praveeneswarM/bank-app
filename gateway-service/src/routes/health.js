@@ -1,7 +1,11 @@
 import express from 'express';
 import { HTTP_STATUS } from '../config/constants.js';
 import proxyService from '../services/proxyService.js';
-import pkg from '../../package.json' assert { type: 'json' };
+import fs from 'fs';
+
+const pkg = JSON.parse(
+  fs.readFileSync(new URL('../../package.json', import.meta.url))
+);
 
 const router = express.Router();
 

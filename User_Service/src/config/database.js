@@ -1,13 +1,22 @@
+import dotenv from 'dotenv';
+dotenv.config();
 import pkg from 'pg';
 const { Pool } = pkg;
 import logger from './logger.js';
 
+
+  console.log("DB CONFIG:", {
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+});
+
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: parseInt(process.env.DB_PORT || '5432'),
-  database: process.env.DB_NAME,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
+  database: (process.env.DB_NAME || 'user_db'),
+  user: (process.env.DB_USER || 'postgres'),
+  password: String(process.env.DB_PASSWORD || 'postgres'),
   max: parseInt(process.env.DB_POOL_MAX || '20'),
   idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT || '10000'),
   connectionTimeoutMillis: parseInt(process.env.DB_CONNECTION_TIMEOUT || '10000')

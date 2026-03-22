@@ -10,3 +10,15 @@
 {"timestamp":"2026-03-17T19:04:56.995Z","level":"info","service":"payment-service","requestId":"78b71551-8e1d-49a3-96f3-7e52cd350927","message":"Database tables initialized"}
 {"timestamp":"2026-03-17T19:04:57.003Z","level":"info","service":"payment-service","requestId":"daeb105e-f532-49ae-97bc-8952e5f50716","message":"payment-service started","port":3005}
 {"timestamp":"2026-03-17T19:06:00.426Z","level":"info","service":"payment-service","requestId":"67113b34-5586-40fa-a998-2a1b81a1a66e","message":"SIGINT received, shutting down gracefully"}
+{"timestamp":"2026-03-21T10:44:57.482Z","level":"info","service":"payment-service","requestId":"75dc75fe-88e4-4dc2-aad5-18858ce5e575","message":"Connected to RabbitMQ"}
+{"timestamp":"2026-03-21T10:44:57.519Z","level":"error","service":"payment-service","requestId":"7ddb255b-139a-4812-b0f7-92fee8f6c3f0","message":"Database connection test failed","error":"password authentication failed for user \"postgres\"","code":"28P01"}
+{"timestamp":"2026-03-21T10:46:09.066Z","level":"info","service":"payment-service","requestId":"ad7033e0-12ea-411f-b4fa-36f72715f896","message":"Connected to RabbitMQ"}
+{"timestamp":"2026-03-21T10:46:09.105Z","level":"info","service":"payment-service","requestId":"de0a78a0-e8fb-4e39-8e98-929f3b87e1f5","message":"Connected to PostgreSQL database"}
+{"timestamp":"2026-03-21T10:46:09.110Z","level":"info","service":"payment-service","requestId":"a7c8154a-fdd1-4cbf-9d56-f271dc0f144a","message":"Database connection test successful","time":"2026-03-21T10:46:09.107Z"}
+{"timestamp":"2026-03-21T10:46:09.160Z","level":"info","service":"payment-service","requestId":"541eb10c-9878-4070-ba03-c28abc454f5a","message":"Database tables initialized"}
+{"timestamp":"2026-03-21T10:46:09.163Z","level":"info","service":"payment-service","requestId":"7380aaaa-a031-4c16-9a50-1a154559baad","message":"payment-service started","port":3005}
+{"timestamp":"2026-03-22T06:03:15.575Z","level":"info","service":"payment-service","requestId":"369bf93f-e595-4f07-ba01-34c13c5579fc","message":"Connected to RabbitMQ"}
+{"timestamp":"2026-03-22T06:03:15.640Z","level":"info","service":"payment-service","requestId":"46dacf01-1cb1-44ac-8340-ec60159c4f81","message":"Connected to PostgreSQL database"}
+{"timestamp":"2026-03-22T06:03:15.682Z","level":"info","service":"payment-service","requestId":"932168dc-a0b4-41ca-aee3-63a5ef881aa9","message":"Database connection test successful","time":"2026-03-22T06:03:15.642Z"}
+{"timestamp":"2026-03-22T06:03:15.699Z","level":"info","service":"payment-service","requestId":"f28910e0-0175-49cb-8fe7-bfdeae674c69","message":"Database tables initialized"}
+{"timestamp":"2026-03-22T06:03:15.706Z","level":"info","service":"payment-service","requestId":"774eb33f-91dd-4553-8963-75c736d2afe5","message":"payment-service started","port":3005}
