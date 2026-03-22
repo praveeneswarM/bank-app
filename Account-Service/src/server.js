@@ -38,7 +38,7 @@ const limiter = rateLimit({
   }
 });
 
-app.use('/api', limiter);
+app.use('/accounts', limiter);
 
 // Request parsing
 app.use(express.json({ limit: '10mb' }));
@@ -61,7 +61,7 @@ app.use((req, res, next) => {
 
 // Routes
 app.use('/', healthRoutes);
-app.use('/api', accountRoutes);
+app.use('/accounts', accountRoutes);
 
 // 404 handler
 app.use((req, res) => {

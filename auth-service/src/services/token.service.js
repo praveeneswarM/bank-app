@@ -15,7 +15,7 @@ class TokenService {
   generateAccessToken(payload) {
     try {
       const token = jwt.sign(payload, this.privateKey, {
-        algorithm: 'RS256',
+        algorithm: 'HS256',
         expiresIn: this.accessExpiration,
         issuer: 'auth-service',
       });

@@ -16,8 +16,10 @@ import apiClient from './client';
  * @param {string} params.type
  * @returns {Promise<Object>}
  */
-export const getTransactions = async (params) => {
-  const response = await apiClient.get('/transactions', { params });
+export const getTransactions = async (limit = 5) => {
+  const response = await api.get('/transactions', {
+    params: { limit }
+  });
   return response.data;
 };
 

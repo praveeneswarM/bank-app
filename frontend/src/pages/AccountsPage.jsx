@@ -27,31 +27,52 @@ function AccountDetailPanel({ accountId, onClose }) {
   });
 
   const { data: transactionsData, isLoading: transactionsLoading } = useQuery({
-    queryKey: queryKeys.transactions.list({ 
-      accountId, 
+    queryKey: queryKeys.transactions.list({
+      accountId,
       limit: 10,
-      page: 1 
+      page: 1,
     }),
-    queryFn: () => getTransactions({ 
-      accountId, 
-      limit: 10,
-      page: 1 
-    }),
+    queryFn: () =>
+      getTransactions({
+        accountId,
+        limit: 10,
+        page: 1,
+      }),
     enabled: !!accountId,
   });
 
   const transactions = transactionsData?.data || [];
   const isLoading = accountLoading || transactionsLoading;
 
-  const balanceHistory = account ? [
-    { date: new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0], balance: account.balance * 0.8 },
-    { date: new Date(Date.now() - 5 * 86400000).toISOString().split('T')[0], balance: account.balance * 0.85 },
-    { date: new Date(Date.now() - 4 * 86400000).toISOString().split('T')[0], balance: account.balance * 0.9 },
-    { date: new Date(Date.now() - 3 * 86400000).toISOString().split('T')[0], balance: account.balance * 0.95 },
-    { date: new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0], balance: account.balance * 0.98 },
-    { date: new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0], balance: account.balance * 0.99 },
-    { date: new Date().toISOString().split('T')[0], balance: account.balance },
-  ] : [];
+  const balanceHistory = account
+    ? [
+        {
+          date: new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0],
+          balance: account.balance * 0.8,
+        },
+        {
+          date: new Date(Date.now() - 5 * 86400000).toISOString().split('T')[0],
+          balance: account.balance * 0.85,
+        },
+        {
+          date: new Date(Date.now() - 4 * 86400000).toISOString().split('T')[0],
+          balance: account.balance * 0.9,
+        },
+        {
+          date: new Date(Date.now() - 3 * 86400000).toISOString().split('T')[0],
+          balance: account.balance * 0.95,
+        },
+        {
+          date: new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0],
+          balance: account.balance * 0.98,
+        },
+        {
+          date: new Date(Date.now() - 1 * 86400000).toISOString().split('T')[0],
+          balance: account.balance * 0.99,
+        },
+        { date: new Date().toISOString().split('T')[0], balance: account.balance },
+      ]
+    : [];
 
   if (!accountId) return null;
 
@@ -80,7 +101,7 @@ function AccountDetailPanel({ accountId, onClose }) {
                 </div>
                 <CreditCard size={24} className="text-brand-500" />
               </div>
-              
+
               <div className="space-y-3">
                 <div>
                   <p className="text-xs text-ink-tertiary mb-1">Account Number</p>
@@ -153,11 +174,14 @@ function AccountDetailPanel({ accountId, onClose }) {
                           {format(new Date(txn.createdAt), 'MMM d, yyyy')}
                         </p>
                       </div>
-                      <p className={cn(
-                        'font-mono text-sm',
-                        txn.type === 'credit' ? 'text-status-success' : 'text-status-error'
-                      )}>
-                        {txn.type === 'credit' ? '+' : '-'}{formatCurrency(txn.amount)}
+                      <p
+                        className={cn(
+                          'font-mono text-sm',
+                          txn.type === 'credit' ? 'text-status-success' : 'text-status-error'
+                        )}
+                      >
+                        {txn.type === 'credit' ? '+' : '-'}
+                        {formatCurrency(txn.amount)}
                       </p>
                     </div>
                   ))
@@ -181,7 +205,7 @@ AccountDetailPanel.propTypes = {
  */
 function CreateAccountModal({ isOpen, onClose }) {
   const queryClient = useQueryClient();
-  
+
   const {
     control,
     handleSubmit,
@@ -214,7 +238,10 @@ function CreateAccountModal({ isOpen, onClose }) {
   });
 
   const onSubmit = (data) => {
-    mutation.mutate(data);
+    mutation.mutate({
+      ...data,
+      userId: JSON.parse(localStorage.getItem('neobank-auth'))?.state?.user?._id,
+    });
   };
 
   return (
@@ -275,20 +302,10 @@ function CreateAccountModal({ isOpen, onClose }) {
         )}
 
         <div className="flex gap-3 pt-4">
-          <Button
-            type="button"
-            variant="ghost"
-            className="flex-1"
-            onClick={onClose}
-          >
+          <Button type="button" variant="ghost" className="flex-1" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            className="flex-1"
-            loading={mutation.isPending}
-          >
+          <Button type="submit" variant="primary" className="flex-1" loading={mutation.isPending}>
             Create Account
           </Button>
         </div>
@@ -332,10 +349,7 @@ export default function AccountsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold text-ink-primary">Accounts</h1>
-          <Button
-            variant="primary"
-            onClick={() => setIsCreateModalOpen(true)}
-          >
+          <Button variant="primary" onClick={() => setIsCreateModalOpen(true)}>
             <Plus size={18} className="mr-2" />
             New Account
           </Button>
@@ -352,11 +366,10 @@ export default function AccountsPage() {
             icon={CreditCard}
             title="No accounts yet"
             description="Open your first account to start banking with NeoBank"
-            action={
-              <Button variant="primary" onClick={() => setIsCreateModalOpen(true)}>
-                Open Account
-              </Button>
-            }
+            action={{
+              label: 'Open Account',
+              onClick: () => setIsCreateModalOpen(true),
+            }}
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -367,7 +380,7 @@ export default function AccountsPage() {
                 onClick={() => setSelectedAccountId(account.id)}
               >
                 <div className="h-2 bg-gradient-to-r from-brand-500 to-brand-400" />
-                
+
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-4">
                     <div>
@@ -378,9 +391,7 @@ export default function AccountsPage() {
                         {account.type}
                       </Badge>
                     </div>
-                    <Badge variant={getStatusBadgeVariant(account.status)}>
-                      {account.status}
-                    </Badge>
+                    <Badge variant={getStatusBadgeVariant(account.status)}>{account.status}</Badge>
                   </div>
 
                   <div className="mb-4">
@@ -414,10 +425,7 @@ export default function AccountsPage() {
         )}
       </div>
 
-      <CreateAccountModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      />
+      <CreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
 
       {selectedAccountId && (
         <AccountDetailPanel

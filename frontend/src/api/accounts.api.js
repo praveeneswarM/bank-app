@@ -1,18 +1,21 @@
 import api from './client';
+import useAuthStore from '@/store/auth.store';
 
 /**
  * Get all accounts for current user
- * @returns {Promise<Array>} List of accounts
  */
 export const getAccounts = async () => {
-  const response = await api.get('/accounts');
+  const user = useAuthStore.getState().user;
+
+  const response = await api.get('/accounts', {
+    params: { userId: user?._id }
+  });
+
   return response.data;
 };
 
 /**
  * Create a new account
- * @param {Object} accountData - Account creation data
- * @returns {Promise<Object>} Created account
  */
 export const createAccount = async (accountData) => {
   const response = await api.post('/accounts', accountData);
@@ -21,17 +24,19 @@ export const createAccount = async (accountData) => {
 
 /**
  * Get account summary (for dashboard)
- * @returns {Promise<Object>} Account summary
  */
 export const getAccountSummary = async () => {
-  const response = await api.get('/accounts/summary');
+  const user = useAuthStore.getState().user;
+
+  const response = await api.get('/accounts/summary', {
+    params: { userId: user?._id }
+  });
+
   return response.data;
 };
 
 /**
  * Get detailed account information
- * @param {string} accountId - Account ID
- * @returns {Promise<Object>} Account details
  */
 export const getAccountDetail = async (accountId) => {
   const response = await api.get(`/accounts/${accountId}`);

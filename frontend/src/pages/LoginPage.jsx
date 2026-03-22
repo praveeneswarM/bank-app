@@ -19,7 +19,7 @@ import { loginSchema } from '@/utils/validators';
 export default function LoginPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const loginStore = useAuthStore((state) => state.login);
+  const loginStore = useAuthStore.getState().login;
 
   const {
     register,
@@ -35,11 +35,19 @@ export default function LoginPage() {
 
   const mutation = useMutation({
     mutationFn: login,
-    onSuccess: (data) => {
-      loginStore(data.user, data.accessToken, data.refreshToken);
-      toast.success('Welcome back!');
-      navigate('/');
-    },
+   onSuccess: (data) => {
+
+  loginStore(
+  data.data.user,
+  data.data.accessToken,
+  data.data.refreshToken
+);
+
+  console.log("AFTER LOGIN TOKEN:", useAuthStore.getState().accessToken); // 🔥 check
+    console.log("FULL RESPONSE:", data); // 🔥 ADD THIS
+
+  navigate('/');
+},
     onError: (error) => {
       toast.error(error.response?.data?.message || 'Login failed');
     },

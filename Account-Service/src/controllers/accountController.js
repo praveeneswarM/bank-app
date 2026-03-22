@@ -1,16 +1,21 @@
+
 import accountService from '../services/accountService.js';
 
 class AccountController {
   async createAccount(req, res) {
-    const result = await accountService.createAccount(req.body, req.requestId);
-    
-    if (result.success) {
-      return res.status(201).json(result);
-    }
-    
-    return res.status(400).json(result);
+  const userId = req.user.userId; // ✅ from JWT
+
+  const result = await accountService.createAccount(
+    { ...req.body, userId }, 
+    req.requestId
+  );
+
+  if (result.success) {
+    return res.status(201).json(result);
   }
 
+  return res.status(400).json(result);
+}
   async getAccount(req, res) {
     const { id } = req.params;
     const result = await accountService.getAccount(id, req.requestId);
@@ -22,39 +27,41 @@ class AccountController {
     return res.status(404).json(result);
   }
 
+  // ✅ FIXED (NO JWT)
   async getUserAccounts(req, res) {
-    const { userId } = req.query;
-    
-    if (!userId) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'userId query parameter is required'
-        }
-      });
-    }
-    
-    const result = await accountService.getUserAccounts(userId, req.requestId);
-    return res.status(200).json(result);
+  const { userId } = req.query;
+
+  if (!userId) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'userId is required'
+      }
+    });
   }
 
+  const result = await accountService.getUserAccounts(userId, req.requestId);
+  return res.status(200).json(result);
+}
+
+  // ✅ FIXED (NO JWT)
   async getUserSummary(req, res) {
-    const { userId } = req.query;
-    
-    if (!userId) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'userId query parameter is required'
-        }
-      });
-    }
-    
-    const result = await accountService.getUserSummary(userId, req.requestId);
-    return res.status(200).json(result);
+  const { userId } = req.query;
+
+  if (!userId) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'userId is required'
+      }
+    });
   }
+
+  const result = await accountService.getUserSummary(userId, req.requestId);
+  return res.status(200).json(result);
+}
 
   async debitAccount(req, res) {
     const { id } = req.params;
@@ -64,7 +71,6 @@ class AccountController {
       return res.status(200).json(result);
     }
     
-    // Map error codes to appropriate HTTP status codes
     const statusMap = {
       'NOT_FOUND': 404,
       'INSUFFICIENT_BALANCE': 409,

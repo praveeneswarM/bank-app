@@ -1,6 +1,7 @@
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
 import logger from '../config/logger.js';
+import bcrypt from 'bcrypt'; // add at top
 
 class UserService {
   async createUser(userData) {
@@ -9,6 +10,9 @@ class UserService {
       if (existingUser) {
         throw AppError.conflict('Email already registered', 'EMAIL_EXISTS');
       }
+
+      const hashedPassword = await bcrypt.hash(userData.password, 10);
+
 
       const user = new User({
         email: userData.email,

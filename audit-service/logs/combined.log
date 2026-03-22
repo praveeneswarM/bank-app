@@ -70,3 +70,18 @@
 {"level":"info","message":"Audit service running on port 3009","service":"audit-service","timestamp":"2026-03-22T05:45:11.234Z"}
 {"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-22T05:45:41.217Z"}
 {"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-22T05:45:41.218Z"}
+{"database":"audit_service","host":"localhost","level":"info","message":"Initializing database pool with config:","port":"5432","service":"audit-service","ssl":"disabled","timestamp":"2026-03-22T08:48:48.295Z","user":"postgres"}
+{"dbHost":"localhost","dbName":"audit_service","dbUser":"postgres","level":"info","message":"Starting server with config:","nodeEnv":"development","port":"3009","service":"audit-service","timestamp":"2026-03-22T08:48:49.957Z"}
+{"level":"info","message":"Testing database connection...","service":"audit-service","timestamp":"2026-03-22T08:48:49.958Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-22T08:48:50.020Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-22T08:48:50.020Z"}
+{"level":"info","message":"Database client connected","service":"audit-service","timestamp":"2026-03-22T08:48:50.022Z"}
+{"level":"debug","message":"Database client acquired","service":"audit-service","timestamp":"2026-03-22T08:48:50.022Z"}
+{"level":"info","message":"Database connected successfully","service":"audit-service","time":"2026-03-22T08:48:50.023Z","timestamp":"2026-03-22T08:48:50.030Z"}
+{"level":"info","message":"Connecting to RabbitMQ...","service":"audit-service","timestamp":"2026-03-22T08:48:50.031Z"}
+{"level":"info","message":"Connected to RabbitMQ","service":"audit-service","timestamp":"2026-03-22T08:48:50.051Z"}
+{"level":"info","message":"Starting RabbitMQ consumer...","service":"audit-service","timestamp":"2026-03-22T08:48:50.052Z"}
+{"level":"info","message":"RabbitMQ consumer started","service":"audit-service","timestamp":"2026-03-22T08:48:50.054Z"}
+{"level":"info","message":"Audit service running on port 3009","service":"audit-service","timestamp":"2026-03-22T08:48:50.058Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-22T08:49:20.041Z"}
+{"level":"debug","message":"Database client removed","service":"audit-service","timestamp":"2026-03-22T08:49:20.042Z"}

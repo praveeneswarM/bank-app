@@ -2,7 +2,7 @@ import { Router } from 'express';
 import 'express-async-errors';
 
 import * as authController from '../controllers/auth.controller.js';
-import { authenticate } from '../middleware/auth.middleware.js';
+import { authenticate,optionalAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validation.middleware.js';
 import * as validation from '../validations/auth.validation.js';
 
@@ -18,7 +18,7 @@ router.post('/reset-password', validate(validation.resetPasswordSchema), authCon
 router.get('/verify', authController.verify);
 
 // Protected routes
-router.post('/logout', authenticate, validate(validation.logoutSchema), authController.logout);
+router.post('/logout', optionalAuth, validate(validation.logoutSchema), authController.logout);
 router.post('/change-password', authenticate, validate(validation.changePasswordSchema), authController.changePassword);
 
 export default router;

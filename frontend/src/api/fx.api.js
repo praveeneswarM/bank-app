@@ -12,9 +12,15 @@ import apiClient from './client';
  * @param {Array<string>} params.symbols
  * @returns {Promise<Object>}
  */
-export const getRates = async (params) => {
-  const response = await apiClient.get('/fx/rates', { params });
-  return response.data;
+export const getRates = async (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      USD: 1,
+      INR: 83,
+      EUR: 0.92
+    }
+  });
 };
 
 /**

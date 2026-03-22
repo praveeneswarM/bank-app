@@ -51,9 +51,10 @@ const useAuthStore = create(  // Remove 'export' from here
     {
       name: 'neobank-auth',
       partialize: (state) => ({
-        refreshToken: state.refreshToken,
-        user: state.user,
-      }),
+  refreshToken: state.refreshToken,
+  accessToken: state.accessToken, // 🔥 ADD THIS
+  user: state.user,
+}),
     }
   )
 );
